@@ -2,9 +2,9 @@ import { ConflictException, Injectable, UnauthorizedException, UnprocessableEnti
 import { HashingService } from 'src/shared/services/hashing.service'
 import { PrismaService } from 'src/shared/services/prisma.service'
 import { TokenService } from 'src/shared/services/token.service'
-import { isNotFoundError, isUniqueConstraintError } from 'src/shared/helpers'
-import { RoleName } from 'src/shared/constants/role.constant'
+import { isUniqueConstraintError } from 'src/shared/helpers'
 import { RoleServices } from 'src/shared/services/role.service'
+import { RegisterBodyDTO } from './auth.dto'
 
 @Injectable()
 export class AuthService {
@@ -14,7 +14,7 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly roleService: RoleServices,
   ) {}
-  async register(body: any) {
+  async register(body: RegisterBodyDTO) {
     try {
       const hashedPassword = await this.hashingService.hash(body.password)
       const clientRoleId = await this.roleService.getClientRoleId()
@@ -36,6 +36,7 @@ export class AuthService {
       if (isUniqueConstraintError(error)) {
         throw new ConflictException('Email đã được sử dụng')
       }
+      throw error
     }
   }
 }
