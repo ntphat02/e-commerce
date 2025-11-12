@@ -32,4 +32,5 @@ export const TypeVerificationcode = {
   DISABLE_2FA: 'DISABLE_2FA',
 } as const
 
+export type TypeVerificationcode = (typeof TypeVerificationcode)[keyof typeof TypeVerificationcode]
 export const OTP_EXPIRES_IN = '5m'

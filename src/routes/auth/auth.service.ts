@@ -1,15 +1,14 @@
-import { ConflictException, Injectable, UnprocessableEntityException } from '@nestjs/common'
+import { Injectable, UnprocessableEntityException } from '@nestjs/common'
 import { HashingService } from 'src/shared/services/hashing.service'
 import { generateRandomOTP, isUniqueConstraintError } from 'src/shared/helpers'
 import { RoleServices } from 'src/shared/services/role.service'
 import { addMilliseconds } from 'date-fns'
-import { AuthRepository } from './auth.respon'
+import { AuthRepository } from './auth.respo'
 import { RegisterBodyDTO } from './auth.dto'
 import { SendOTPBodyType } from './auth.model'
 import { ShareUserRepository } from 'src/shared/repositories/shared.user.repo'
 import ms from 'ms'
-import envConfig from 'src/shared/config'
-import { OTP_EXPIRES_IN } from 'src/shared/constants/auth.constant'
+import { OTP_EXPIRES_IN, TypeVerificationcode } from 'src/shared/constants/auth.constant'
 
 @Injectable()
 export class AuthService {
@@ -21,6 +20,32 @@ export class AuthService {
   ) {}
   async register(body: RegisterBodyDTO) {
     try {
+      const verificationCode = await this.authRepository.findUniqueVerificationCode({
+        email: body.email,
+        code: body.code,
+        type: TypeVerificationcode.REGISTER,
+      })
+
+      // không tìm thấy
+      if (!verificationCode) {
+        throw new UnprocessableEntityException([
+          {
+            message: 'Mã xác nhận không hợp lệ',
+            path: 'code',
+          },
+        ])
+      }
+
+      //hết hạn
+      if (verificationCode.expiresAt < new Date()) {
+        throw new UnprocessableEntityException([
+          {
+            message: 'Mã xác nhận đã hết hạn',
+            path: 'code',
+          },
+        ])
+      }
+
       const hashedPassword = await this.hashingService.hash(body.password)
       const clientRoleId = await this.roleService.getClientRoleId()
       return await this.authRepository.createUser({
