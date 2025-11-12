@@ -7,6 +7,7 @@ import { JwtModule } from '@nestjs/jwt'
 import { AccessTokenAuthGuard } from './guards/access-token.guard'
 import { ApiKeyGuard } from './guards/api-key.guard'
 import { RoleServices } from './services/role.service'
+import { ShareUserRepository } from './repositories/shared.user.repo'
 const sharedService = [
   PrismaService,
   HashingService,
@@ -15,6 +16,7 @@ const sharedService = [
   AccessTokenAuthGuard,
   ApiKeyGuard,
   RoleServices,
+  ShareUserRepository,
 ]
 @Global()
 @Module({

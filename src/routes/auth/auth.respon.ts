@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from 'src/shared/services/prisma.service'
-import { RegisterBodyTpe, UserType } from './auth.model'
+import { RegisterBodyTpe, VerificationCodeType } from './auth.model'
+import { UserType } from 'src/shared/models/shared-user.models'
 
 @Injectable()
 export class AuthRepository {
@@ -12,6 +13,21 @@ export class AuthRepository {
       omit: {
         password: true,
         totpSecret: true,
+      },
+    })
+  }
+
+  async createOTPVerificationToken(
+    payload: Pick<VerificationCodeType, 'email' | 'code' | 'type' | 'expiresAt'>,
+  ): Promise<VerificationCodeType> {
+    return this.prismaService.verificationCode.upsert({
+      where: {
+        email: payload.email,
+      },
+      create: payload,
+      update: {
+        code: payload.code,
+        expiresAt: payload.expiresAt,
       },
     })
   }

@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import envConfig from '../config';
-import { SignOptions } from 'jsonwebtoken';
-import { TokenPayload } from '../types.jwt';
+import { Injectable } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import envConfig from '../config'
+import { SignOptions } from 'jsonwebtoken'
+import { TokenPayload } from '../types.jwt'
 
 @Injectable()
 export class TokenService {
@@ -13,7 +13,7 @@ export class TokenService {
       secret: envConfig.ACCESS_TOKEN_SECRET,
       expiresIn: envConfig.ACCESS_TOKEN_EXPIRES_IN as SignOptions['expiresIn'],
       algorithm: 'HS256',
-    });
+    })
   }
 
   signRefreshToken(payload: { userId: number }) {
@@ -21,18 +21,18 @@ export class TokenService {
       secret: envConfig.REFRESH_TOKEN_SECRET,
       expiresIn: envConfig.REFRESH_TOKEN_EXPIRES_IN as SignOptions['expiresIn'],
       algorithm: 'HS256',
-    });
+    })
   }
 
   verifyAccessToken(token: string): Promise<TokenPayload> {
     return this.jwtServices.verifyAsync(token, {
       secret: envConfig.ACCESS_TOKEN_SECRET,
-    });
+    })
   }
 
   verifyRefreshToken(token: string): Promise<TokenPayload> {
     return this.jwtServices.verifyAsync(token, {
       secret: envConfig.REFRESH_TOKEN_SECRET,
-    });
+    })
   }
 }

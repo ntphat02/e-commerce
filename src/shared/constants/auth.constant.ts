@@ -16,3 +16,20 @@ export const ConditionGuard = {
 } as const
 
 export type ConditionGuard = (typeof ConditionGuard)[keyof typeof ConditionGuard]
+
+export const StatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  BLOCKED: 'BLOCKED',
+}
+
+export type StatusType = (typeof StatusType)[keyof typeof StatusType]
+
+export const TypeVerificationcode = {
+  REGISTER: 'REGISTER',
+  FORGOT_PASSWORD: 'FORGOT_PASSWORD',
+  LOGIN: 'LOGIN',
+  DISABLE_2FA: 'DISABLE_2FA',
+} as const
+
+export const OTP_EXPIRES_IN = '5m'
