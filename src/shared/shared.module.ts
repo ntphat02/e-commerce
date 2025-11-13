@@ -8,6 +8,7 @@ import { AccessTokenAuthGuard } from './guards/access-token.guard'
 import { ApiKeyGuard } from './guards/api-key.guard'
 import { RoleServices } from './services/role.service'
 import { ShareUserRepository } from './repositories/shared.user.repo'
+import { EmailService } from './services/email.service'
 const sharedService = [
   PrismaService,
   HashingService,
@@ -17,6 +18,7 @@ const sharedService = [
   ApiKeyGuard,
   RoleServices,
   ShareUserRepository,
+  EmailService,
 ]
 @Global()
 @Module({

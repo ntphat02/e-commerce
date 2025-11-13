@@ -9,6 +9,8 @@ import { SendOTPBodyType } from './auth.model'
 import { ShareUserRepository } from 'src/shared/repositories/shared.user.repo'
 import ms from 'ms'
 import { OTP_EXPIRES_IN, TypeVerificationcode } from 'src/shared/constants/auth.constant'
+import { log } from 'console'
+import { EmailService } from 'src/shared/services/email.service'
 
 @Injectable()
 export class AuthService {
@@ -17,6 +19,7 @@ export class AuthService {
     private readonly authRepository: AuthRepository,
     private readonly roleService: RoleServices,
     private readonly sharedUserRepository: ShareUserRepository,
+    private readonly emailService: EmailService,
   ) {}
   async register(body: RegisterBodyDTO) {
     try {
@@ -91,6 +94,21 @@ export class AuthService {
       type: body.type,
       expiresAt: addMilliseconds(new Date(), ms(OTP_EXPIRES_IN)),
     })
+
+    //3 gửi otp
+    const { error } = await this.emailService.sendOTP({
+      email: body.email,
+      code: otp,
+    })
+
+    if (error) {
+      throw new UnprocessableEntityException([
+        {
+          message: 'Gửi mã OTP thất bại',
+          path: 'code',
+        },
+      ])
+    }
 
     return verificationCode
     //tạo otp

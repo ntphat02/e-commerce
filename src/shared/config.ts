@@ -22,6 +22,7 @@ const ConfigSchema = z.object({
   ADMIN_EMAIL: z.string(),
   ADMIN_NUMBER: z.string(),
   // OTP_EXPIRES_IN: z.string(),
+  RESEND_API_KEY: z.string(),
 })
 
 const configServer = ConfigSchema.safeParse(process.env)
