@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common'
 import { Resend } from 'resend'
 import envConfig from '../config'
+import * as fs from 'fs'
+import path from 'path'
+const otpTemplate = fs.readFileSync(path.resolve('src/shared/template-html/otp-template.html'), 'utf-8')
 
 @Injectable()
 export class EmailService {
@@ -10,30 +13,13 @@ export class EmailService {
   }
 
   sendOTP(payload: { email: string; code: string }) {
+    const subject = 'Mã xác thực OTP của bạn'
+
     return this.resend.emails.send({
       from: 'NTP <onboarding@resend.dev>',
       to: ['02ntphat@gmail.com'],
       subject: 'Mã OTP',
-      html: `<strong>${payload.code}</strong>`,
+      html: otpTemplate.replaceAll('{{subject}}', subject).replaceAll('{{code}}', payload.code),
     })
   }
 }
-
-// import { Resend } from 'resend';
-
-// const resend = new Resend('re_xxxxxxxxx');
-
-// (async function () {
-//   const { data, error } = await resend.emails.send({
-//     from: 'Acme <onboarding@resend.dev>',
-//     to: ['delivered@resend.dev'],
-//     subject: 'Hello World',
-//     html: '<strong>It works!</strong>',
-//   });
-
-//   if (error) {
-//     return console.error({ error });
-//   }
-
-//   console.log({ data });
-// })();
