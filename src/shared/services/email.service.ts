@@ -16,8 +16,8 @@ export class EmailService {
     const subject = 'Mã xác thực OTP của bạn'
 
     return this.resend.emails.send({
-      from: 'NTP <onboarding@resend.dev>',
-      to: ['02ntphat@gmail.com'],
+      from: 'NTP <no-reply@nguyentienphat.io.vn>',
+      to: [payload.email],
       subject: 'Mã OTP',
       html: otpTemplate.replaceAll('{{subject}}', subject).replaceAll('{{code}}', payload.code),
     })
