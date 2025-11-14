@@ -13,7 +13,7 @@ export class EmailService {
   }
 
   sendOTP(payload: { email: string; code: string }) {
-    const subject = 'Mã xác thực OTP của bạn'
+    const subject = 'Email OTP'
 
     return this.resend.emails.send({
       from: 'NTP <no-reply@nguyentienphat.io.vn>',
