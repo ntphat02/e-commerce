@@ -4,13 +4,16 @@ import { generateRandomOTP, isUniqueConstraintError } from 'src/shared/helpers'
 import { RoleServices } from 'src/shared/services/role.service'
 import { addMilliseconds } from 'date-fns'
 import { AuthRepository } from './auth.respo'
-import { RegisterBodyDTO } from './auth.dto'
-import { SendOTPBodyType } from './auth.model'
+import { LoginBodyDTO, RegisterBodyDTO } from './auth.dto'
+import { LoginResType, LoginType, SendOTPBodyType } from './auth.model'
 import { ShareUserRepository } from 'src/shared/repositories/shared.user.repo'
 import ms from 'ms'
 import { OTP_EXPIRES_IN, TypeVerificationcode } from 'src/shared/constants/auth.constant'
 import { log } from 'console'
 import { EmailService } from 'src/shared/services/email.service'
+import { TokenService } from 'src/shared/services/token.service'
+import { AccessTokenPayloadCreate } from 'src/shared/types.jwt'
+import envConfig from 'src/shared/config'
 
 @Injectable()
 export class AuthService {
@@ -20,6 +23,7 @@ export class AuthService {
     private readonly roleService: RoleServices,
     private readonly sharedUserRepository: ShareUserRepository,
     private readonly emailService: EmailService,
+    private readonly tokenService: TokenService,
   ) {}
   async register(body: RegisterBodyDTO) {
     try {
@@ -28,6 +32,7 @@ export class AuthService {
         code: body.code,
         type: TypeVerificationcode.REGISTER,
       })
+      console.log('verificationCode', verificationCode)
 
       // không tìm thấy
       if (!verificationCode) {
@@ -69,6 +74,69 @@ export class AuthService {
       }
       throw error
     }
+  }
+
+  async login(body: LoginType & { userAgent: string; ip: string }) {
+    // kiểm tra gmail
+    const user = await this.authRepository.findUnipheUserIncludeRole({
+      email: body.email,
+    })
+
+    if (!user) {
+      throw new UnprocessableEntityException([
+        {
+          message: 'Email không tồn tại',
+          code: 'email',
+        },
+      ])
+    }
+    // kiểm tra password
+    const password = await this.hashingService.compare(body.password, user.password)
+    if (!password) {
+      throw new UnprocessableEntityException([
+        {
+          message: 'Mật khẩu không đúng',
+          code: 'password',
+        },
+      ])
+    }
+    //tạo device và token
+
+    const device = await this.authRepository.createDevice({
+      userId: user.id,
+      userAgent: body.userAgent,
+      ip: body.ip,
+    })
+    const tokens = await this.generateTokens({
+      userId: user.id,
+      deviceId: device.id,
+      roleId: user.roleId,
+      roleName: user.role.name,
+    })
+    return tokens
+  }
+
+  async generateTokens({ userId, deviceId, roleId, roleName }: AccessTokenPayloadCreate) {
+    const [accessToken, refreshToken] = await Promise.all([
+      this.tokenService.signAccessToken({
+        userId,
+        deviceId,
+        roleId,
+        roleName,
+      }),
+      this.tokenService.signRefreshToken({ userId }),
+    ])
+
+    const decodedRefreshToken = await this.tokenService.verifyRefreshToken(refreshToken)
+
+    await this.authRepository.createRefreshToken({
+      token: refreshToken,
+      userId,
+      expiresAt: new Date(decodedRefreshToken.exp * 1000),
+      deviceId,
+    })
+
+    return { accessToken, refreshToken }
   }
 
   async sendOTP(body: SendOTPBodyType) {

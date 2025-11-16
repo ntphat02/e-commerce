@@ -1,4 +1,4 @@
-import z, { email } from 'zod'
+import z, { email, string } from 'zod'
 import { UserSchema } from 'src/shared/models/shared-user.models'
 import { TypeVerificationcode } from 'src/shared/constants/auth.constant'
 
@@ -46,6 +46,30 @@ export const VerificationCode = z.object({
   createdAt: z.date(),
 })
 
+export const LoginBodySchema = UserSchema.pick({
+  email: true,
+  password: true,
+}).strict()
+
+export type LoginType = z.infer<typeof LoginBodySchema>
+export const LoginResSchema = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+})
+
+export type LoginResType = z.infer<typeof LoginResSchema>
+
+export const RefreshTokenBodySchema = z
+  .object({
+    refreshToken: z.string(),
+  })
+  .strict()
+
+export type RefreshTokenType = z.infer<typeof RefreshTokenBodySchema>
+
+export const RefreshTokenResSchema = LoginResSchema
+
+export type RefreshTokenResType = z.infer<typeof RefreshTokenResSchema>
 export type VerificationCodeType = z.infer<typeof VerificationCode>
 
 export const SendOTPBodySchema = VerificationCode.pick({
@@ -54,3 +78,29 @@ export const SendOTPBodySchema = VerificationCode.pick({
 }).strict()
 
 export type SendOTPBodyType = z.infer<typeof SendOTPBodySchema>
+
+export const DeviceSchema = z.object({
+  id: z.number(),
+  userId: z.number(),
+  userAgent: z.string(),
+  ip: z.string(),
+  lastActive: z.date(),
+  createdAt: z.date(),
+  isActive: z.boolean(),
+})
+
+export type DeviceType = z.infer<typeof DeviceSchema>
+
+export const RoleSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  description: z.string(),
+  isActive: z.boolean(),
+  createdById: z.number().nullable(),
+  updatedById: z.number().nullable(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  deletedById: z.number().nullable(),
+})
+
+export type RoleType = z.infer<typeof RoleSchema>

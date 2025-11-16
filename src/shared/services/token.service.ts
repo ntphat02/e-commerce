@@ -2,13 +2,18 @@ import { Injectable } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import envConfig from '../config'
 import { SignOptions } from 'jsonwebtoken'
-import { TokenPayload } from '../types.jwt'
+import {
+  AccessTokenPayload,
+  AccessTokenPayloadCreate,
+  RefreshTokenPayload,
+  RefreshTokenPayloadCreate,
+} from '../types.jwt'
 
 @Injectable()
 export class TokenService {
   constructor(private readonly jwtServices: JwtService) {}
 
-  signAccessToken(payload: { userId: number }) {
+  signAccessToken(payload: AccessTokenPayloadCreate) {
     return this.jwtServices.sign(payload, {
       secret: envConfig.ACCESS_TOKEN_SECRET,
       expiresIn: envConfig.ACCESS_TOKEN_EXPIRES_IN as SignOptions['expiresIn'],
@@ -16,7 +21,7 @@ export class TokenService {
     })
   }
 
-  signRefreshToken(payload: { userId: number }) {
+  signRefreshToken(payload: RefreshTokenPayloadCreate) {
     return this.jwtServices.sign(payload, {
       secret: envConfig.REFRESH_TOKEN_SECRET,
       expiresIn: envConfig.REFRESH_TOKEN_EXPIRES_IN as SignOptions['expiresIn'],
@@ -24,15 +29,27 @@ export class TokenService {
     })
   }
 
-  verifyAccessToken(token: string): Promise<TokenPayload> {
+  verifyAccessToken(token: string): Promise<AccessTokenPayload> {
     return this.jwtServices.verifyAsync(token, {
       secret: envConfig.ACCESS_TOKEN_SECRET,
     })
   }
 
-  verifyRefreshToken(token: string): Promise<TokenPayload> {
+  verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {
     return this.jwtServices.verifyAsync(token, {
       secret: envConfig.REFRESH_TOKEN_SECRET,
     })
   }
+
+  // verifyAccessToken(token: string): Promise<AccessTokenPayload> {
+  //   return this.jwtServices.verifyAsync(token, {
+  //     secret: envConfig.ACCESS_TOKEN_SECRET,
+  //   })
+  // }
+
+  // verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {
+  //   return this.jwtServices.verifyAsync(token, {
+  //     secret: envConfig.REFRESH_TOKEN_SECRET,
+  //   })
+  // }
 }
