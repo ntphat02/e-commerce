@@ -6,6 +6,7 @@ export const AuthType = {
 } as const
 
 export type AuthType = (typeof AuthType)[keyof typeof AuthType]
+
 export type AutypeDecoratorPaload = {
   authType: AuthType[]
   options: { condition: ConditionGuard }

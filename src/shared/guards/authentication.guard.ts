@@ -1,22 +1,12 @@
-import {
-  Injectable,
-  CanActivate,
-  ExecutionContext,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
-import { AUTH_TYPE_KEY } from '../decorators/auth.decorator';
-import { AccessTokenAuthGuard } from './access-token.guard';
-import {
-  AuthType,
-  AutypeDecoratorPaload,
-  ConditionGuard,
-} from '../constants/auth.constant';
-import { ApiKeyGuard } from './api-key.guard';
+import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common'
+import { Reflector } from '@nestjs/core'
+import { AUTH_TYPE_KEY } from '../decorators/auth.decorator'
+import { AccessTokenAuthGuard } from './access-token.guard'
+import { AuthType, AutypeDecoratorPaload, ConditionGuard } from '../constants/auth.constant'
+import { ApiKeyGuard } from './api-key.guard'
 
-@Injectable()
 export class AuthenticationGuard implements CanActivate {
-  private readonly authTypeGuardMap: Record<string, CanActivate>;
+  private readonly authTypeGuardMap: Record<string, CanActivate>
 
   constructor(
     private readonly reflector: Reflector,
@@ -27,48 +17,41 @@ export class AuthenticationGuard implements CanActivate {
       [AuthType.Bearer]: this.accessTokenGuard,
       [AuthType.APIkey]: this.APIKeyGuard,
       [AuthType.None]: { canActivate: () => true },
-    };
+    }
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const authTypeValue = this.reflector.getAllAndOverride<
-      AutypeDecoratorPaload | undefined
-    >(AUTH_TYPE_KEY, [context.getHandler(), context.getClass()]) ?? {
-      authType: [AuthType.None],
+    const authTypeValue = this.reflector.getAllAndOverride<AutypeDecoratorPaload | undefined>(AUTH_TYPE_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]) ?? {
+      authType: [AuthType.Bearer],
       options: { condition: ConditionGuard.AND },
-    };
-    const guards = authTypeValue.authType.map(
-      (autoType) => this.authTypeGuardMap[autoType],
-    );
-
-    let error = new UnauthorizedException();
+    }
+    const guards = authTypeValue.authType.map((autoType) => this.authTypeGuardMap[autoType])
+    let error = new UnauthorizedException()
     if (authTypeValue.options.condition === ConditionGuard.OR) {
       for (const instance of guards) {
-        const canActivate = await Promise.resolve(
-          instance.canActivate(context),
-        ).catch((err) => {
-          error = err;
-          return false;
-        });
-
+        const canActivate = await Promise.resolve(instance.canActivate(context)).catch((err) => {
+          error = err
+          return false
+        })
         if (canActivate) {
-          return true;
+          return true
         }
       }
-      throw error;
+      throw error
     } else {
       for (const instance of guards) {
-        const canActivate = await Promise.resolve(
-          instance.canActivate(context),
-        ).catch((err) => {
-          error = err;
-          return false;
-        });
+        const canActivate = await Promise.resolve(instance.canActivate(context)).catch((err) => {
+          error = err
+          return false
+        })
         if (!canActivate) {
-          throw new UnauthorizedException();
+          throw new UnauthorizedException()
         }
       }
-      return true;
+      return true
     }
   }
 }

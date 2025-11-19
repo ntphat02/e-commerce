@@ -190,7 +190,9 @@ export class AuthService {
       ])
     }
 
-    return verificationCode
+    return {
+      message: 'Gửi mã OTP thành công',
+    }
     //tạo otp
   }
 
@@ -218,13 +220,17 @@ export class AuthService {
   }
 
   async logout(refreshToken: string) {
-    const { userId } = await this.tokenService.verifyRefreshToken(refreshToken)
+    try {
+      const { userId } = await this.tokenService.verifyRefreshToken(refreshToken)
 
-    const deleteRefreshToken = await this.authRepository.deleteRefreshToken({ token: refreshToken })
-    const { deviceId } = deleteRefreshToken
-    await this.authRepository.updateDevice(deviceId, { isActive: false })
-    return {
-      message: 'Đăng xuất thành công',
+      const deleteRefreshToken = await this.authRepository.deleteRefreshToken({ token: refreshToken })
+      const { deviceId } = deleteRefreshToken
+      await this.authRepository.updateDevice(deviceId, { isActive: false })
+      return {
+        message: 'Đăng xuất thành công',
+      }
+    } catch (error) {
+      throw new UnprocessableEntityException(' Refresh token không hợp lệ')
     }
   }
 }

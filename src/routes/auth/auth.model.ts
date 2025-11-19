@@ -93,6 +93,14 @@ export const RoleSchema = z.object({
   updatedAt: z.date(),
   deletedById: z.number().nullable(),
 })
+
+export const GoogleAuthStateTypeSChema = DeviceSchema.pick({
+  userAgent: true,
+  ip: true,
+})
+export const GetAuthorizationUriResSchema = z.object({
+  url: z.string(),
+})
 export type RegisterBodyTpe = z.infer<typeof RegisterBodySchema>
 export type LoginType = z.infer<typeof LoginBodySchema>
 export type LoginResType = z.infer<typeof LoginResSchema>
@@ -105,3 +113,5 @@ export type RefreshTokenBodyType = z.infer<typeof RefreshTokenBodySchema>
 export type RefreshTokenType = z.infer<typeof RefreshTokenSchema>
 export type RefreshTokenResponType = LoginResType
 export type LogoutBodyType = z.infer<typeof RefreshTokenBodySchema>
+export type GoogleAuthStateType = z.infer<typeof GoogleAuthStateTypeSChema>
+export type GetAuthorizationUrlResType = z.infer<typeof GetAuthorizationUriResSchema>

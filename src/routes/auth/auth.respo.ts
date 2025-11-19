@@ -9,12 +9,25 @@ import { RefreshToken } from '@prisma/client'
 export class AuthRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
-  async createUser(user: Omit<RegisterBodyTpe, 'confirmPassword' | 'code'> & Pick<UserType, 'roleId'>) {
+  async createUser(
+    user: Pick<UserType, 'email' | 'name' | 'phoneNumber' | 'password' | 'roleId'>,
+  ): Promise<Omit<UserType, 'password' | 'totpSecret'>> {
     return this.prismaService.user.create({
       data: user,
       omit: {
         password: true,
         totpSecret: true,
+      },
+    })
+  }
+
+  createUserInclueRole(
+    user: Pick<UserType, 'email' | 'name' | 'phoneNumber' | 'password' | 'roleId' | 'avatar'>,
+  ): Promise<UserType & { role: RoleType }> {
+    return this.prismaService.user.create({
+      data: user,
+      include: {
+        role: true,
       },
     })
   }
