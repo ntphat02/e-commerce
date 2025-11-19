@@ -5,7 +5,7 @@ import { RoleServices } from 'src/shared/services/role.service'
 import { addMilliseconds } from 'date-fns'
 import { AuthRepository } from './auth.respo'
 import { LoginBodyDTO, RegisterBodyDTO } from './auth.dto'
-import { LoginResType, LoginType, SendOTPBodyType } from './auth.model'
+import { LoginResType, LoginType, RefreshTokenBodyType, SendOTPBodyType } from './auth.model'
 import { ShareUserRepository } from 'src/shared/repositories/shared.user.repo'
 import ms from 'ms'
 import { OTP_EXPIRES_IN, TypeVerificationcode } from 'src/shared/constants/auth.constant'
@@ -25,6 +25,7 @@ export class AuthService {
     private readonly emailService: EmailService,
     private readonly tokenService: TokenService,
   ) {}
+
   async register(body: RegisterBodyDTO) {
     try {
       const verificationCode = await this.authRepository.findUniqueVerificationCode({
@@ -116,27 +117,38 @@ export class AuthService {
     return tokens
   }
 
-  async generateTokens({ userId, deviceId, roleId, roleName }: AccessTokenPayloadCreate) {
-    const [accessToken, refreshToken] = await Promise.all([
-      this.tokenService.signAccessToken({
-        userId,
+  async refreshToken({ refreshToken, userAgent, ip }: RefreshTokenBodyType & { userAgent: string; ip: string }) {
+    try {
+      //kiểm tra token có hợp lệ không
+      const { userId } = await this.tokenService.verifyRefreshToken(refreshToken)
+
+      // kiểm tra token có tồn tại không
+
+      const refreshTokenDb = await this.authRepository.findRefreshTokenWithUserAndRole({ token: refreshToken })
+
+      // nếu không có
+      if (!refreshTokenDb) {
+        throw new UnprocessableEntityException('Refresh token không hợp lệ')
+      }
+
+      const {
         deviceId,
-        roleId,
-        roleName,
-      }),
-      this.tokenService.signRefreshToken({ userId }),
-    ])
+        user: { roleId, name: roleName },
+      } = refreshTokenDb
 
-    const decodedRefreshToken = await this.tokenService.verifyRefreshToken(refreshToken)
+      const $updateDevice = this.authRepository.updateDevice(deviceId, { userAgent, ip })
+      const $deleteRefreshToken = this.authRepository.deleteRefreshToken({ token: refreshToken })
+      const $token = this.generateTokens({ userId, deviceId, roleId, roleName })
+      // //promise all
+      const [, , tokens] = await Promise.all([$updateDevice, $deleteRefreshToken, $token])
 
-    await this.authRepository.createRefreshToken({
-      token: refreshToken,
-      userId,
-      expiresAt: new Date(decodedRefreshToken.exp * 1000),
-      deviceId,
-    })
-
-    return { accessToken, refreshToken }
+      return tokens
+    } catch (error) {
+      if (error instanceof UnprocessableEntityException) {
+        throw error
+      }
+      throw new UnprocessableEntityException(' Refresh token không hợp lệ')
+    }
   }
 
   async sendOTP(body: SendOTPBodyType) {
@@ -180,5 +192,28 @@ export class AuthService {
 
     return verificationCode
     //tạo otp
+  }
+
+  async generateTokens({ userId, deviceId, roleId, roleName }: AccessTokenPayloadCreate) {
+    const [accessToken, refreshToken] = await Promise.all([
+      this.tokenService.signAccessToken({
+        userId,
+        deviceId,
+        roleId,
+        roleName,
+      }),
+      this.tokenService.signRefreshToken({ userId }),
+    ])
+
+    const decodedRefreshToken = await this.tokenService.verifyRefreshToken(refreshToken)
+
+    await this.authRepository.createRefreshToken({
+      token: refreshToken,
+      userId,
+      expiresAt: new Date(decodedRefreshToken.exp * 1000),
+      deviceId,
+    })
+
+    return { accessToken, refreshToken }
   }
 }

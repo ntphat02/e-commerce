@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from 'src/shared/services/prisma.service'
-import { DeviceType, RegisterBodyTpe, RoleType, VerificationCodeType } from './auth.model'
+import { DeviceType, RefreshTokenBodyType, RegisterBodyTpe, RoleType, VerificationCodeType } from './auth.model'
 import { UserType } from 'src/shared/models/shared-user.models'
 import { TypeVerificationcode } from 'src/shared/constants/auth.constant'
+import { RefreshToken } from '@prisma/client'
 
 @Injectable()
 export class AuthRepository {
@@ -70,6 +71,34 @@ export class AuthRepository {
       include: {
         role: true,
       },
+    })
+  }
+
+  async findRefreshTokenWithUserAndRole(uniqueObject: { token: string }) {
+    return this.prismaService.refreshToken.findUnique({
+      where: uniqueObject,
+      include: {
+        user: {
+          include: {
+            role: true,
+          },
+        },
+      },
+    })
+  }
+
+  updateDevice(deviceId: number, data: Partial<DeviceType>): Promise<DeviceType> {
+    return this.prismaService.device.update({
+      where: {
+        id: deviceId,
+      },
+      data,
+    })
+  }
+
+  async deleteRefreshToken(uniqueObject: { token: string }): Promise<RefreshToken> {
+    return this.prismaService.refreshToken.delete({
+      where: uniqueObject,
     })
   }
 }

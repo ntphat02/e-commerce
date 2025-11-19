@@ -1,6 +1,7 @@
 import { createZodDto } from 'nestjs-zod'
 import {
   LoginBodySchema,
+  LoginResSchema,
   LoginType,
   RefreshTokenBodySchema,
   RegisterBodySchema,
@@ -14,6 +15,6 @@ export class RegisterResponseDTO extends createZodDto(RegisterResSchema) {}
 export class SendOTPBodyDTO extends createZodDto(SendOTPBodySchema) {}
 
 export class LoginBodyDTO extends createZodDto(LoginBodySchema) {}
-
+export class LoginResponseDTO extends createZodDto(LoginResSchema) {}
 export class RefreshTokenBodyDTO extends createZodDto(RefreshTokenBodySchema) {}
-export class RefreshTokenResponseDTO extends createZodDto(RegisterResSchema) {}
+export class RefreshTokenResponseDTO extends createZodDto(LoginResSchema) {}
