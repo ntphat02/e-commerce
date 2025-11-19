@@ -216,4 +216,15 @@ export class AuthService {
 
     return { accessToken, refreshToken }
   }
+
+  async logout(refreshToken: string) {
+    const { userId } = await this.tokenService.verifyRefreshToken(refreshToken)
+
+    const deleteRefreshToken = await this.authRepository.deleteRefreshToken({ token: refreshToken })
+    const { deviceId } = deleteRefreshToken
+    await this.authRepository.updateDevice(deviceId, { isActive: false })
+    return {
+      message: 'Đăng xuất thành công',
+    }
+  }
 }

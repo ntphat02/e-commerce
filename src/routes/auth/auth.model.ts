@@ -104,4 +104,4 @@ export type DeviceType = z.infer<typeof DeviceSchema>
 export type RefreshTokenBodyType = z.infer<typeof RefreshTokenBodySchema>
 export type RefreshTokenType = z.infer<typeof RefreshTokenSchema>
 export type RefreshTokenResponType = LoginResType
-export type LogoutBodyType = RefreshTokenBodyType
+export type LogoutBodyType = z.infer<typeof RefreshTokenBodySchema>

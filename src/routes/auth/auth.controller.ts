@@ -3,6 +3,7 @@ import { AuthService } from './auth.service'
 import {
   LoginBodyDTO,
   LoginResponseDTO,
+  LogoutBodyDTO,
   RefreshTokenBodyDTO,
   RefreshTokenResponseDTO,
   RegisterBodyDTO,
@@ -11,6 +12,7 @@ import {
 } from './auth.dto'
 import { ZodSerializerDto } from 'nestjs-zod'
 import { UserAgent } from 'src/shared/decorators/user-agent.decorator'
+import { MessageResDTO } from 'src/shared/dtos/res.dto'
 
 @Controller('auth')
 export class AuthController {
@@ -49,5 +51,11 @@ export class AuthController {
   @Post('send-otp')
   async sendOTP(@Body() body: SendOTPBodyDTO) {
     return await this.authService.sendOTP(body)
+  }
+
+  @ZodSerializerDto(MessageResDTO)
+  @Post('logout')
+  async logout(@Body() body: LogoutBodyDTO) {
+    return await this.authService.logout(body.refreshToken)
   }
 }
