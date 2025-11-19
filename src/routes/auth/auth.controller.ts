@@ -1,9 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common'
+import { Body, Controller, Ip, Post } from '@nestjs/common'
 import { AuthService } from './auth.service'
 import { LoginBodyDTO, RegisterBodyDTO, RegisterResponseDTO, SendOTPBodyDTO } from './auth.dto'
 import { ZodSerializerDto } from 'nestjs-zod'
 import { UserAgent } from 'src/shared/decorators/user-agent.decorator'
-import { IP } from 'src/shared/decorators/ip.decorator'
 
 @Controller('auth')
 export class AuthController {
@@ -14,8 +13,9 @@ export class AuthController {
     return await this.authService.register(body)
   }
 
+  @ZodSerializerDto(LoginBodyDTO)
   @Post('login')
-  async login(@Body() body: LoginBodyDTO, @UserAgent() userAgent: string, @IP() ip: string) {
+  async login(@Body() body: LoginBodyDTO, @UserAgent() userAgent: string, @Ip() ip: string) {
     return await this.authService.login({
       ...body,
       userAgent,
@@ -23,6 +23,7 @@ export class AuthController {
     })
   }
 
+  @Post('refresh-token')
   @Post('send-otp')
   async sendOTP(@Body() body: SendOTPBodyDTO) {
     return await this.authService.sendOTP(body)
