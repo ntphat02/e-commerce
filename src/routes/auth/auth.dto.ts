@@ -7,6 +7,7 @@ import {
   RegisterResSchema,
   SendOTPBodySchema,
   GetAuthorizationUriResSchema,
+  ForgotPasswordBodySchema,
 } from './auth.model'
 
 export class RegisterBodyDTO extends createZodDto(RegisterBodySchema) {}
@@ -18,3 +19,4 @@ export class RefreshTokenBodyDTO extends createZodDto(RefreshTokenBodySchema) {}
 export class RefreshTokenResponseDTO extends createZodDto(LoginResSchema) {}
 export class LogoutBodyDTO extends createZodDto(RefreshTokenBodySchema) {}
 export class GetAuthorizationUrlResDTO extends createZodDto(GetAuthorizationUriResSchema) {}
+export class ForgotPasswordBodyDTO extends createZodDto(ForgotPasswordBodySchema) {}

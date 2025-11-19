@@ -22,7 +22,7 @@ export const StatusType = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
   BLOCKED: 'BLOCKED',
-}
+} as const
 
 export type StatusType = (typeof StatusType)[keyof typeof StatusType]
 

@@ -63,6 +63,8 @@ export class GoogleService {
 
       // dùng code để lấy token
       const { tokens } = await this.oauth2Client.getToken(code)
+      console.log('Google tokens:', tokens)
+
       //Dùng để gắn thông tin vào tokens
       this.oauth2Client.setCredentials(tokens)
 

@@ -101,6 +101,25 @@ export const GoogleAuthStateTypeSChema = DeviceSchema.pick({
 export const GetAuthorizationUriResSchema = z.object({
   url: z.string(),
 })
+
+export const ForgotPasswordBodySchema = z
+  .object({
+    email: email(),
+    code: string().length(6),
+    newPassword: string().min(6).max(100),
+    confirmNewPassword: string().min(6).max(100),
+  })
+  .strict()
+  .superRefine(({ newPassword, confirmNewPassword }, ctx) => {
+    if (newPassword !== confirmNewPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Mật khẩu xác nhận không khớp',
+        path: ['comfirmPassword'],
+      })
+    }
+  })
+
 export type RegisterBodyTpe = z.infer<typeof RegisterBodySchema>
 export type LoginType = z.infer<typeof LoginBodySchema>
 export type LoginResType = z.infer<typeof LoginResSchema>
@@ -115,3 +134,4 @@ export type RefreshTokenResponType = LoginResType
 export type LogoutBodyType = z.infer<typeof RefreshTokenBodySchema>
 export type GoogleAuthStateType = z.infer<typeof GoogleAuthStateTypeSChema>
 export type GetAuthorizationUrlResType = z.infer<typeof GetAuthorizationUriResSchema>
+export type ForgotPasswordBodyType = z.infer<typeof ForgotPasswordBodySchema>

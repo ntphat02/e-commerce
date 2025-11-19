@@ -5,7 +5,7 @@ import { RoleServices } from 'src/shared/services/role.service'
 import { addMilliseconds } from 'date-fns'
 import { AuthRepository } from './auth.respo'
 import { LoginBodyDTO, RegisterBodyDTO } from './auth.dto'
-import { LoginResType, LoginType, RefreshTokenBodyType, SendOTPBodyType } from './auth.model'
+import { ForgotPasswordBodyType, LoginResType, LoginType, RefreshTokenBodyType, SendOTPBodyType } from './auth.model'
 import { ShareUserRepository } from 'src/shared/repositories/shared.user.repo'
 import ms from 'ms'
 import { OTP_EXPIRES_IN, TypeVerificationcode } from 'src/shared/constants/auth.constant'
@@ -26,44 +26,59 @@ export class AuthService {
     private readonly tokenService: TokenService,
   ) {}
 
+  async verificationCode({ email, code, type }: { email: string; code: string; type: TypeVerificationcode }) {
+    const verificationCode = await this.authRepository.findUniqueVerificationCode({
+      email,
+      code,
+      type,
+    })
+    // không tìm thấy
+    if (!verificationCode) {
+      throw new UnprocessableEntityException([
+        {
+          message: 'Mã xác nhận không hợp lệ',
+          path: 'code',
+        },
+      ])
+    }
+
+    //hết hạn
+    if (verificationCode.expiresAt < new Date()) {
+      throw new UnprocessableEntityException([
+        {
+          message: 'Mã xác nhận đã hết hạn',
+          path: 'code',
+        },
+      ])
+    }
+    return verificationCode
+  }
+
   async register(body: RegisterBodyDTO) {
     try {
-      const verificationCode = await this.authRepository.findUniqueVerificationCode({
+      await this.verificationCode({
         email: body.email,
         code: body.code,
         type: TypeVerificationcode.REGISTER,
       })
-      console.log('verificationCode', verificationCode)
-
-      // không tìm thấy
-      if (!verificationCode) {
-        throw new UnprocessableEntityException([
-          {
-            message: 'Mã xác nhận không hợp lệ',
-            path: 'code',
-          },
-        ])
-      }
-
-      //hết hạn
-      if (verificationCode.expiresAt < new Date()) {
-        throw new UnprocessableEntityException([
-          {
-            message: 'Mã xác nhận đã hết hạn',
-            path: 'code',
-          },
-        ])
-      }
 
       const hashedPassword = await this.hashingService.hash(body.password)
       const clientRoleId = await this.roleService.getClientRoleId()
-      return await this.authRepository.createUser({
-        email: body.email,
-        name: body.name,
-        phoneNumber: body.phoneNumber,
-        password: hashedPassword,
-        roleId: clientRoleId,
-      })
+      const [user] = await Promise.all([
+        this.authRepository.createUser({
+          email: body.email,
+          name: body.name,
+          phoneNumber: body.phoneNumber,
+          password: hashedPassword,
+          roleId: clientRoleId,
+        }),
+        this.authRepository.deleteVerificationCode({
+          email: body.email,
+          code: body.code,
+          type: TypeVerificationcode.REGISTER,
+        }),
+      ])
+      return user
     } catch (error) {
       if (isUniqueConstraintError(error)) {
         throw new UnprocessableEntityException([
@@ -157,18 +172,17 @@ export class AuthService {
       email: body.email,
     })
 
-    if (user) {
-      throw new UnprocessableEntityException([
-        {
-          path: 'email',
-          message: 'Email đã được sử dụng',
-        },
-      ])
+    if (body.type === TypeVerificationcode.REGISTER && user) {
+      throw new UnprocessableEntityException('Email đã tồn tại')
+    }
+
+    if (body.type === TypeVerificationcode.FORGOT_PASSWORD && !user) {
+      throw new UnprocessableEntityException('Email không tồn tại')
     }
 
     const otp = generateRandomOTP()
 
-    const verificationCode = await this.authRepository.createOTPVerificationToken({
+    await this.authRepository.createOTPVerificationToken({
       email: body.email,
       code: otp,
       type: body.type,
@@ -231,6 +245,43 @@ export class AuthService {
       }
     } catch (error) {
       throw new UnprocessableEntityException(' Refresh token không hợp lệ')
+    }
+  }
+
+  async forgotPassword(body: ForgotPasswordBodyType) {
+    const { email, code, newPassword } = body
+    const user = await this.sharedUserRepository.findUniphe({ email })
+
+    if (!user) {
+      throw new UnprocessableEntityException('Email không tồn tại')
+    }
+
+    await this.verificationCode({
+      email,
+      code,
+      type: TypeVerificationcode.FORGOT_PASSWORD,
+    })
+
+    await this.authRepository.findUniqueVerificationCode({
+      email,
+      code,
+      type: TypeVerificationcode.FORGOT_PASSWORD,
+    })
+
+    const isSamePassword = await this.hashingService.compare(newPassword, user.password)
+    if (isSamePassword) {
+      throw new UnprocessableEntityException('Không được giống password cũ')
+    }
+
+    const hashedPassword = await this.hashingService.hash(newPassword)
+
+    await Promise.all([
+      this.authRepository.updatePassword({ id: user.id }, { password: hashedPassword }),
+      this.authRepository.deleteVerificationCode({ email, code, type: TypeVerificationcode.FORGOT_PASSWORD }),
+    ])
+
+    return {
+      message: 'Đổi mật khẩu thành công',
     }
   }
 }

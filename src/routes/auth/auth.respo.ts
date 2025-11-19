@@ -109,8 +109,33 @@ export class AuthRepository {
     })
   }
 
-  async deleteRefreshToken(uniqueObject: { token: string }): Promise<RefreshToken> {
+  deleteRefreshToken(uniqueObject: { token: string }): Promise<RefreshToken> {
     return this.prismaService.refreshToken.delete({
+      where: uniqueObject,
+    })
+  }
+
+  updatePassword(
+    uniqueObject: { id: number } | { email: string },
+    data: Partial<Omit<UserType, 'id'>>,
+  ): Promise<UserType> {
+    return this.prismaService.user.update({
+      where: uniqueObject,
+      data,
+    })
+  }
+
+  deleteVerificationCode(
+    uniqueObject:
+      | { email: string }
+      | { id: number }
+      | {
+          email: string
+          code: string
+          type: TypeVerificationcode
+        },
+  ): Promise<VerificationCodeType> {
+    return this.prismaService.verificationCode.delete({
       where: uniqueObject,
     })
   }

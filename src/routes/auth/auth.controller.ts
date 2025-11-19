@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Ip, Post, Query, Req, Res } from '@nestjs/common'
 import { AuthService } from './auth.service'
 import {
+  ForgotPasswordBodyDTO,
   GetAuthorizationUrlResDTO,
   LoginBodyDTO,
   LoginResponseDTO,
@@ -52,9 +53,9 @@ export class AuthController {
 
   //callback-gg
   @Get('google/callback')
-  async googleCallback(@Query('code') query: string, @Query('state') state: string, @Res() res: Response) {
+  async googleCallback(@Query('code') code: string, @Query('state') state: string, @Res() res: Response) {
     try {
-      const data = await this.googleService.googleCallback({ code: query, state })
+      const data = await this.googleService.googleCallback({ code, state })
       return res.redirect(
         `${envConfig.GOOGLE_CLIENT_REDIRECT_URI}?accessToken=${data.accessToken}&refreshToken=${data.refreshToken}`,
       )
@@ -90,5 +91,11 @@ export class AuthController {
   @Post('logout')
   async logout(@Body() body: LogoutBodyDTO) {
     return await this.authService.logout(body.refreshToken)
+  }
+
+  @ZodSerializerDto(MessageResDTO)
+  @Post('forgot-password')
+  async fogotPassword(@Body() body: ForgotPasswordBodyDTO) {
+    return await this.authService.forgotPassword(body)
   }
 }
