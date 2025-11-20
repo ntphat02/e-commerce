@@ -262,12 +262,6 @@ export class AuthService {
       type: TypeVerificationcode.FORGOT_PASSWORD,
     })
 
-    await this.authRepository.findUniqueVerificationCode({
-      email,
-      code,
-      type: TypeVerificationcode.FORGOT_PASSWORD,
-    })
-
     const isSamePassword = await this.hashingService.compare(newPassword, user.password)
     if (isSamePassword) {
       throw new UnprocessableEntityException('Không được giống password cũ')
@@ -279,7 +273,6 @@ export class AuthService {
       this.authRepository.updatePassword({ id: user.id }, { password: hashedPassword }),
       this.authRepository.deleteVerificationCode({ email, code, type: TypeVerificationcode.FORGOT_PASSWORD }),
     ])
-
     return {
       message: 'Đổi mật khẩu thành công',
     }
