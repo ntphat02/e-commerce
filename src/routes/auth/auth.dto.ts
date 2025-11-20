@@ -23,4 +23,4 @@ export class LogoutBodyDTO extends createZodDto(RefreshTokenBodySchema) {}
 export class GetAuthorizationUrlResDTO extends createZodDto(GetAuthorizationUriResSchema) {}
 export class ForgotPasswordBodyDTO extends createZodDto(ForgotPasswordBodySchema) {}
 export class DisableTwoFABodyDTO extends createZodDto(DisableTwoFABodySchema) {}
-export class Two2FABodyDTO extends createZodDto(TwoFAResSchema) {}
+export class Two2FABodyResDTO extends createZodDto(TwoFAResSchema) {}

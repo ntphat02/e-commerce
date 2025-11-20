@@ -12,7 +12,7 @@ import {
   RegisterBodyDTO,
   RegisterResponseDTO,
   SendOTPBodyDTO,
-  Two2FABodyDTO,
+  Two2FABodyResDTO,
 } from './auth.dto'
 import { ZodSerializerDto } from 'nestjs-zod'
 import { UserAgent } from 'src/shared/decorators/user-agent.decorator'
@@ -20,11 +20,9 @@ import { EmptyBodyDTO, MessageResDTO } from 'src/shared/dtos/res.dto'
 import { IsPublic } from 'src/shared/decorators/auth.decorator'
 import { GoogleService } from './google.service'
 import type { Request, Response } from 'express'
-import { env } from 'process'
 import envConfig from 'src/shared/config'
-import { ActiveUser } from 'src/shared/decorators/active-user.decorator'
 import { TokenService } from 'src/shared/services/token.service'
-import { request } from 'http'
+import { DisableTwoFABodyType } from './auth.model'
 
 @Controller('auth')
 export class AuthController {
@@ -106,10 +104,21 @@ export class AuthController {
   }
 
   @Post('2fa/setup')
-  @ZodSerializerDto(Two2FABodyDTO)
+  @ZodSerializerDto(Two2FABodyResDTO)
   async twofactor(@Body() _: EmptyBodyDTO, @Req() req: Request) {
     const accessToken = req.headers['authorization']?.split(' ')[1] as string
     const { userId } = await this.tokenServie.verifyAccessToken(accessToken)
     return await this.authService.setupTwoFactorAuth(userId)
+  }
+
+  @Post('2fa/disable')
+  @ZodSerializerDto(MessageResDTO)
+  async disableTwofactor(@Body() body: DisableTwoFABodyDTO, @Req() req: Request) {
+    const accessToken = req.headers['authorization']?.split(' ')[1] as string
+    const { userId } = await this.tokenServie.verifyAccessToken(accessToken)
+    return await this.authService.disableTwoFactorAuth({
+      ...body,
+      userId,
+    })
   }
 }

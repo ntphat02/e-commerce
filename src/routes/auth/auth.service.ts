@@ -5,7 +5,14 @@ import { RoleServices } from 'src/shared/services/role.service'
 import { addMilliseconds } from 'date-fns'
 import { AuthRepository } from './auth.respo'
 import { LoginBodyDTO, RegisterBodyDTO } from './auth.dto'
-import { ForgotPasswordBodyType, LoginResType, LoginType, RefreshTokenBodyType, SendOTPBodyType } from './auth.model'
+import {
+  DisableTwoFABodyType,
+  ForgotPasswordBodyType,
+  LoginResType,
+  LoginType,
+  RefreshTokenBodyType,
+  SendOTPBodyType,
+} from './auth.model'
 import { ShareUserRepository } from 'src/shared/repositories/shared.user.repo'
 import ms from 'ms'
 import { OTP_EXPIRES_IN, TypeVerificationcode } from 'src/shared/constants/auth.constant'
@@ -127,7 +134,10 @@ export class AuthService {
     // kiểm tra  totpsecret
     if (user.totpSecret) {
       if (!body.totpCode && !body.code) {
-        throw new UnprocessableEntityException('Bạn chưa xác thực tài khoản!')
+        throw new UnprocessableEntityException({
+          message: 'Bạn chưa xác thực tài khoản',
+          path: 'totpCode or code ',
+        })
       }
 
       if (body.totpCode) {
@@ -330,8 +340,46 @@ export class AuthService {
     const UriandSecret = uri + secret
 
     await this.authRepository.updateUser({ id: userId }, { totpSecret: secret })
-    console.log(UriandSecret)
 
     return UriandSecret
+  }
+
+  async disableTwoFactorAuth(body: DisableTwoFABodyType & { userId: number }) {
+    //kiểm tra user có tồn tại không
+    const { userId, totpCode, code } = body
+    const user = await this.sharedUserRepository.findUniphe({ id: userId })
+    if (!user) {
+      throw new UnprocessableEntityException('Không tìm thấy người dùng')
+    }
+    // nếu không có totpCode
+    if (!user.totpSecret) {
+      throw new UnprocessableEntityException('Xác tìm thấy mã')
+    }
+
+    // kiểm tra totp có hợp lệ không
+    if (totpCode) {
+      const isVaild = this.twoFactorAuthService.verifyTOTP({
+        email: user.email,
+        secret: user.totpSecret,
+        token: totpCode,
+      })
+      if (!isVaild) {
+        throw new UnprocessableEntityException({
+          message: 'Mã xác nhận không hợp lệ',
+          path: 'totpCode',
+        })
+      }
+    } else if (code) {
+      await this.verificationCode({
+        email: user.email,
+        code,
+        type: TypeVerificationcode.DISABLE_2FA,
+      })
+    }
+    await this.authRepository.updateUser({ id: userId }, { totpSecret: null })
+
+    return {
+      message: 'Đã tắt 2FA thành công ',
+    }
   }
 }
