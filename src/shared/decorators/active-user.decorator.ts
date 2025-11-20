@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common'
+import { REQUEST_USER_KEY } from 'src/shared/constants/auth.constant'
 import { AccessTokenPayload } from '../types.jwt'
-import { REQUEST_USER_KEY } from '../constants/auth.constant'
 
 export const ActiveUser = createParamDecorator(
   (field: keyof AccessTokenPayload | undefined, context: ExecutionContext) => {

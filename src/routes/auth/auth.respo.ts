@@ -37,7 +37,11 @@ export class AuthRepository {
   ): Promise<VerificationCodeType> {
     return this.prismaService.verificationCode.upsert({
       where: {
-        email: payload.email,
+        email_code_type: {
+          email: payload.email,
+          code: payload.code,
+          type: payload.type,
+        },
       },
       create: payload,
       update: {
@@ -49,12 +53,13 @@ export class AuthRepository {
 
   async findUniqueVerificationCode(
     uniqueValue:
-      | { email: string }
       | { id: number }
       | {
-          email: string
-          code: string
-          type: TypeVerificationcode
+          email_code_type: {
+            email: string
+            code: string
+            type: TypeVerificationcode
+          }
         },
   ): Promise<VerificationCodeType | null> {
     return this.prismaService.verificationCode.findUnique({
@@ -115,10 +120,7 @@ export class AuthRepository {
     })
   }
 
-  updatePassword(
-    uniqueObject: { id: number } | { email: string },
-    data: Partial<Omit<UserType, 'id'>>,
-  ): Promise<UserType> {
+  updateUser(uniqueObject: { id: number } | { email: string }, data: Partial<Omit<UserType, 'id'>>): Promise<UserType> {
     return this.prismaService.user.update({
       where: uniqueObject,
       data,
@@ -127,12 +129,13 @@ export class AuthRepository {
 
   deleteVerificationCode(
     uniqueObject:
-      | { email: string }
       | { id: number }
       | {
-          email: string
-          code: string
-          type: TypeVerificationcode
+          email_code_type: {
+            email: string
+            code: string
+            type: TypeVerificationcode
+          }
         },
   ): Promise<VerificationCodeType> {
     return this.prismaService.verificationCode.delete({

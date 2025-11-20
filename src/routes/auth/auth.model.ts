@@ -45,7 +45,12 @@ export const VerificationCode = z.object({
 export const LoginBodySchema = UserSchema.pick({
   email: true,
   password: true,
-}).strict()
+})
+  .extend({
+    totpCode: z.string().length(6).optional(), // 2FA code
+    code: z.string().length(6).optional(), // Email OTP code
+  })
+  .strict()
 
 export const LoginResSchema = z.object({
   accessToken: z.string(),
@@ -120,6 +125,32 @@ export const ForgotPasswordBodySchema = z
     }
   })
 
+export const DisableTwoFABodySchema = z
+  .object({
+    totpCode: string().length(6).optional(),
+    code: string().length(6).optional(),
+  })
+  .superRefine(({ totpCode, code }, ctx) => {
+    const message = 'Bạn phải cung cấp mã xác thực 2FA hoặc mã OTP . Không được cung cấp cả 2 mã'
+    if (totpCode !== undefined && code !== undefined) {
+      ctx.addIssue({
+        path: ['totpCode'],
+        message,
+        code: 'custom',
+      })
+      ctx.addIssue({
+        path: ['code'],
+        message,
+        code: 'custom',
+      })
+    }
+  })
+
+export const TwoFAResSchema = z.object({
+  sercet: z.string(),
+  url: z.string(),
+})
+
 export type RegisterBodyTpe = z.infer<typeof RegisterBodySchema>
 export type LoginType = z.infer<typeof LoginBodySchema>
 export type LoginResType = z.infer<typeof LoginResSchema>
@@ -135,3 +166,5 @@ export type LogoutBodyType = z.infer<typeof RefreshTokenBodySchema>
 export type GoogleAuthStateType = z.infer<typeof GoogleAuthStateTypeSChema>
 export type GetAuthorizationUrlResType = z.infer<typeof GetAuthorizationUriResSchema>
 export type ForgotPasswordBodyType = z.infer<typeof ForgotPasswordBodySchema>
+export type DisableTwoFABodyType = z.infer<typeof DisableTwoFABodySchema>
+export type TwoFAResType = z.infer<typeof TwoFAResSchema>

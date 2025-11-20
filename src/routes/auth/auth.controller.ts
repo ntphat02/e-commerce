@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Ip, Post, Query, Req, Res } from '@nestjs/common'
+import { Body, Controller, Get, Ip, Post, Query, Req, Res, UseGuards } from '@nestjs/common'
 import { AuthService } from './auth.service'
 import {
+  DisableTwoFABodyDTO,
   ForgotPasswordBodyDTO,
   GetAuthorizationUrlResDTO,
   LoginBodyDTO,
@@ -11,21 +12,26 @@ import {
   RegisterBodyDTO,
   RegisterResponseDTO,
   SendOTPBodyDTO,
+  Two2FABodyDTO,
 } from './auth.dto'
 import { ZodSerializerDto } from 'nestjs-zod'
 import { UserAgent } from 'src/shared/decorators/user-agent.decorator'
-import { MessageResDTO } from 'src/shared/dtos/res.dto'
+import { EmptyBodyDTO, MessageResDTO } from 'src/shared/dtos/res.dto'
 import { IsPublic } from 'src/shared/decorators/auth.decorator'
 import { GoogleService } from './google.service'
-import type { Response } from 'express'
+import type { Request, Response } from 'express'
 import { env } from 'process'
 import envConfig from 'src/shared/config'
+import { ActiveUser } from 'src/shared/decorators/active-user.decorator'
+import { TokenService } from 'src/shared/services/token.service'
+import { request } from 'http'
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly googleService: GoogleService,
+    private readonly tokenServie: TokenService,
   ) {}
 
   @IsPublic()
@@ -65,8 +71,8 @@ export class AuthController {
   }
 
   @IsPublic()
-  @ZodSerializerDto(RefreshTokenResponseDTO)
   @Post('refresh-token')
+  @ZodSerializerDto(RefreshTokenResponseDTO)
   async refreshToken(
     @Body() body: RefreshTokenBodyDTO,
 
@@ -81,21 +87,29 @@ export class AuthController {
   }
 
   @IsPublic()
-  @ZodSerializerDto(MessageResDTO)
   @Post('send-otp')
+  @ZodSerializerDto(MessageResDTO)
   async sendOTP(@Body() body: SendOTPBodyDTO) {
     return await this.authService.sendOTP(body)
   }
 
-  @ZodSerializerDto(MessageResDTO)
   @Post('logout')
+  @ZodSerializerDto(MessageResDTO)
   async logout(@Body() body: LogoutBodyDTO) {
     return await this.authService.logout(body.refreshToken)
   }
 
-  @ZodSerializerDto(MessageResDTO)
   @Post('forgot-password')
+  @ZodSerializerDto(MessageResDTO)
   async fogotPassword(@Body() body: ForgotPasswordBodyDTO) {
     return await this.authService.forgotPassword(body)
+  }
+
+  @Post('2fa/setup')
+  @ZodSerializerDto(Two2FABodyDTO)
+  async twofactor(@Body() _: EmptyBodyDTO, @Req() req: Request) {
+    const accessToken = req.headers['authorization']?.split(' ')[1] as string
+    const { userId } = await this.tokenServie.verifyAccessToken(accessToken)
+    return await this.authService.setupTwoFactorAuth(userId)
   }
 }

@@ -14,6 +14,8 @@ import { EmailService } from 'src/shared/services/email.service'
 import { TokenService } from 'src/shared/services/token.service'
 import { AccessTokenPayloadCreate } from 'src/shared/types.jwt'
 import envConfig from 'src/shared/config'
+import { TwoFactorAuthService } from 'src/shared/services/2fa.service'
+import { email, number } from 'zod'
 
 @Injectable()
 export class AuthService {
@@ -24,13 +26,16 @@ export class AuthService {
     private readonly sharedUserRepository: ShareUserRepository,
     private readonly emailService: EmailService,
     private readonly tokenService: TokenService,
+    private readonly twoFactorAuthService: TwoFactorAuthService,
   ) {}
 
   async verificationCode({ email, code, type }: { email: string; code: string; type: TypeVerificationcode }) {
     const verificationCode = await this.authRepository.findUniqueVerificationCode({
-      email,
-      code,
-      type,
+      email_code_type: {
+        email,
+        code,
+        type,
+      },
     })
     // không tìm thấy
     if (!verificationCode) {
@@ -73,9 +78,11 @@ export class AuthService {
           roleId: clientRoleId,
         }),
         this.authRepository.deleteVerificationCode({
-          email: body.email,
-          code: body.code,
-          type: TypeVerificationcode.REGISTER,
+          email_code_type: {
+            email: body.email,
+            code: body.code,
+            type: TypeVerificationcode.REGISTER,
+          },
         }),
       ])
       return user
@@ -115,6 +122,31 @@ export class AuthService {
           code: 'password',
         },
       ])
+    }
+
+    // kiểm tra  totpsecret
+    if (user.totpSecret) {
+      if (!body.totpCode && !body.code) {
+        throw new UnprocessableEntityException('Bạn chưa xác thực tài khoản!')
+      }
+
+      if (body.totpCode) {
+        const isVaild = this.twoFactorAuthService.verifyTOTP({
+          email: body.email,
+          secret: user.totpSecret,
+          token: body.totpCode,
+        })
+
+        if (!isVaild) {
+          throw new UnprocessableEntityException('Xác thực 2 lớp thất bại')
+        }
+      } else if (body.code) {
+        await this.verificationCode({
+          email: user.email,
+          code: body.code,
+          type: TypeVerificationcode.LOGIN,
+        })
+      }
     }
     //tạo device và token
 
@@ -270,11 +302,36 @@ export class AuthService {
     const hashedPassword = await this.hashingService.hash(newPassword)
 
     await Promise.all([
-      this.authRepository.updatePassword({ id: user.id }, { password: hashedPassword }),
-      this.authRepository.deleteVerificationCode({ email, code, type: TypeVerificationcode.FORGOT_PASSWORD }),
+      this.authRepository.updateUser({ id: user.id }, { password: hashedPassword }),
+      this.authRepository.deleteVerificationCode({
+        email_code_type: {
+          email: body.email,
+          code: body.code,
+          type: TypeVerificationcode.REGISTER,
+        },
+      }),
     ])
     return {
       message: 'Đổi mật khẩu thành công',
     }
+  }
+
+  async setupTwoFactorAuth(userId: number) {
+    const user = await this.sharedUserRepository.findUniphe({ id: userId })
+    if (!user) {
+      throw new UnprocessableEntityException('Email không tồn tại')
+    }
+
+    if (user.totpSecret) {
+      throw new UnprocessableEntityException('OTP đã tồn tại')
+    }
+
+    const { secret, uri } = this.twoFactorAuthService.generateTOTPSecret(user.email)
+    const UriandSecret = uri + secret
+
+    await this.authRepository.updateUser({ id: userId }, { totpSecret: secret })
+    console.log(UriandSecret)
+
+    return UriandSecret
   }
 }

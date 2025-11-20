@@ -5,3 +5,6 @@ export const MessageResSchema = z.object({
 })
 
 export type MessageResType = z.infer<typeof MessageResSchema>
+
+export const EmptyBodySchema = z.object({})
+export type EmptyBodyType = z.infer<typeof EmptyBodySchema>

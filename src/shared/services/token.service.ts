@@ -46,16 +46,4 @@ export class TokenService {
       secret: envConfig.REFRESH_TOKEN_SECRET,
     })
   }
-
-  // verifyAccessToken(token: string): Promise<AccessTokenPayload> {
-  //   return this.jwtServices.verifyAsync(token, {
-  //     secret: envConfig.ACCESS_TOKEN_SECRET,
-  //   })
-  // }
-
-  // verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {
-  //   return this.jwtServices.verifyAsync(token, {
-  //     secret: envConfig.REFRESH_TOKEN_SECRET,
-  //   })
-  // }
 }
