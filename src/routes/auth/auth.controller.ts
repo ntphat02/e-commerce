@@ -22,7 +22,6 @@ import { GoogleService } from './google.service'
 import type { Request, Response } from 'express'
 import envConfig from 'src/shared/config'
 import { TokenService } from 'src/shared/services/token.service'
-import { DisableTwoFABodyType } from './auth.model'
 
 @Controller('auth')
 export class AuthController {

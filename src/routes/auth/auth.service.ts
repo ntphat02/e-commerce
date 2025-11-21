@@ -327,6 +327,7 @@ export class AuthService {
   }
 
   async setupTwoFactorAuth(userId: number) {
+    // kiểm tra uesr
     const user = await this.sharedUserRepository.findUniphe({ id: userId })
     if (!user) {
       throw new UnprocessableEntityException('Email không tồn tại')
