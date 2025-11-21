@@ -23,6 +23,22 @@ import { AccessTokenPayloadCreate } from 'src/shared/types.jwt'
 import envConfig from 'src/shared/config'
 import { TwoFactorAuthService } from 'src/shared/services/2fa.service'
 import { email, number } from 'zod'
+import {
+  AccountNotVerified,
+  CodeNotFound,
+  EmailNotFound,
+  InvalidRefreshToken,
+  InvalidVerificationCode,
+  InvalidVerificationTotpCode,
+  IsEmailUsed,
+  OtpAlreadyExists,
+  PasswordCannotBeSameAsOld,
+  PasswordIsNotCorrect,
+  SendOtpFailed,
+  TwoFactorAuthenticationFailed,
+  UserNotFound,
+  VerificationCodeHasExpired,
+} from './auth.error'
 
 @Injectable()
 export class AuthService {
@@ -46,22 +62,12 @@ export class AuthService {
     })
     // không tìm thấy
     if (!verificationCode) {
-      throw new UnprocessableEntityException([
-        {
-          message: 'Mã xác nhận không hợp lệ',
-          path: 'code',
-        },
-      ])
+      throw InvalidVerificationCode
     }
 
     //hết hạn
     if (verificationCode.expiresAt < new Date()) {
-      throw new UnprocessableEntityException([
-        {
-          message: 'Mã xác nhận đã hết hạn',
-          path: 'code',
-        },
-      ])
+      throw VerificationCodeHasExpired
     }
     return verificationCode
   }
@@ -95,12 +101,7 @@ export class AuthService {
       return user
     } catch (error) {
       if (isUniqueConstraintError(error)) {
-        throw new UnprocessableEntityException([
-          {
-            path: 'email',
-            message: 'Email đã được sử dụng',
-          },
-        ])
+        throw IsEmailUsed
       }
       throw error
     }
@@ -113,31 +114,18 @@ export class AuthService {
     })
 
     if (!user) {
-      throw new UnprocessableEntityException([
-        {
-          message: 'Email không tồn tại',
-          code: 'email',
-        },
-      ])
+      throw EmailNotFound
     }
     // kiểm tra password
     const password = await this.hashingService.compare(body.password, user.password)
     if (!password) {
-      throw new UnprocessableEntityException([
-        {
-          message: 'Mật khẩu không đúng',
-          code: 'password',
-        },
-      ])
+      throw PasswordIsNotCorrect
     }
 
     // kiểm tra  totpsecret
     if (user.totpSecret) {
       if (!body.totpCode && !body.code) {
-        throw new UnprocessableEntityException({
-          message: 'Bạn chưa xác thực tài khoản',
-          path: 'totpCode or code ',
-        })
+        throw AccountNotVerified
       }
 
       if (body.totpCode) {
@@ -148,7 +136,7 @@ export class AuthService {
         })
 
         if (!isVaild) {
-          throw new UnprocessableEntityException('Xác thực 2 lớp thất bại')
+          throw TwoFactorAuthenticationFailed
         }
       } else if (body.code) {
         await this.verificationCode({
@@ -185,7 +173,7 @@ export class AuthService {
 
       // nếu không có
       if (!refreshTokenDb) {
-        throw new UnprocessableEntityException('Refresh token không hợp lệ')
+        throw InvalidRefreshToken
       }
 
       const {
@@ -204,7 +192,7 @@ export class AuthService {
       if (error instanceof UnprocessableEntityException) {
         throw error
       }
-      throw new UnprocessableEntityException(' Refresh token không hợp lệ')
+      throw InvalidRefreshToken
     }
   }
 
@@ -215,11 +203,11 @@ export class AuthService {
     })
 
     if (body.type === TypeVerificationcode.REGISTER && user) {
-      throw new UnprocessableEntityException('Email đã tồn tại')
+      throw IsEmailUsed
     }
 
     if (body.type === TypeVerificationcode.FORGOT_PASSWORD && !user) {
-      throw new UnprocessableEntityException('Email không tồn tại')
+      throw EmailNotFound
     }
 
     const otp = generateRandomOTP()
@@ -238,12 +226,7 @@ export class AuthService {
     })
 
     if (error) {
-      throw new UnprocessableEntityException([
-        {
-          message: 'Gửi mã OTP thất bại',
-          path: 'code',
-        },
-      ])
+      throw SendOtpFailed
     }
 
     return {
@@ -286,7 +269,7 @@ export class AuthService {
         message: 'Đăng xuất thành công',
       }
     } catch (error) {
-      throw new UnprocessableEntityException(' Refresh token không hợp lệ')
+      throw InvalidRefreshToken
     }
   }
 
@@ -295,7 +278,7 @@ export class AuthService {
     const user = await this.sharedUserRepository.findUniphe({ email })
 
     if (!user) {
-      throw new UnprocessableEntityException('Email không tồn tại')
+      throw EmailNotFound
     }
 
     await this.verificationCode({
@@ -306,7 +289,7 @@ export class AuthService {
 
     const isSamePassword = await this.hashingService.compare(newPassword, user.password)
     if (isSamePassword) {
-      throw new UnprocessableEntityException('Không được giống password cũ')
+      throw PasswordCannotBeSameAsOld
     }
 
     const hashedPassword = await this.hashingService.hash(newPassword)
@@ -330,11 +313,11 @@ export class AuthService {
     // kiểm tra uesr
     const user = await this.sharedUserRepository.findUniphe({ id: userId })
     if (!user) {
-      throw new UnprocessableEntityException('Email không tồn tại')
+      throw EmailNotFound
     }
 
     if (user.totpSecret) {
-      throw new UnprocessableEntityException('OTP đã tồn tại')
+      throw OtpAlreadyExists
     }
 
     const { secret, uri } = this.twoFactorAuthService.generateTOTPSecret(user.email)
@@ -350,11 +333,11 @@ export class AuthService {
     const { userId, totpCode, code } = body
     const user = await this.sharedUserRepository.findUniphe({ id: userId })
     if (!user) {
-      throw new UnprocessableEntityException('Không tìm thấy người dùng')
+      throw UserNotFound
     }
     // nếu không có totpCode
     if (!user.totpSecret) {
-      throw new UnprocessableEntityException('Xác tìm thấy mã')
+      throw CodeNotFound
     }
 
     // kiểm tra totp có hợp lệ không
@@ -365,10 +348,7 @@ export class AuthService {
         token: totpCode,
       })
       if (!isVaild) {
-        throw new UnprocessableEntityException({
-          message: 'Mã xác nhận không hợp lệ',
-          path: 'totpCode',
-        })
+        throw InvalidVerificationTotpCode
       }
     } else if (code) {
       await this.verificationCode({
