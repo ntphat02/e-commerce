@@ -6,6 +6,7 @@ import { PrismaService } from 'src/shared/services/prisma.service'
 
 const prisma = new PrismaService()
 const hashingService = new HashingService()
+
 const main = async () => {
   const roleCount = await prisma.role.count()
   if (roleCount > 0) {
