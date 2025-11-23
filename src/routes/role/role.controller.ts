@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common'
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common'
 import { ZodResponse } from 'nestjs-zod'
 import {
   CreateRoleBodyDTO,
@@ -13,6 +13,7 @@ import type { Request } from 'express'
 import { RoleService } from 'src/routes/role/role.service'
 import { MessageResDTO } from 'src/shared/dtos/res.dto'
 import { TokenService } from 'src/shared/services/token.service'
+import { ActiveUser } from 'src/shared/decorators/active-user.decorator'
 
 @Controller('roles')
 export class RoleController {
@@ -22,7 +23,9 @@ export class RoleController {
   ) {}
 
   @Get()
-  list(@Query() query: GetRolesQueryDTO) {
+  list(@Query() query: GetRolesQueryDTO, @ActiveUser() userId: number) {
+    console.log(userId)
+
     return this.roleService.list({
       page: query.page,
       limit: query.limit,

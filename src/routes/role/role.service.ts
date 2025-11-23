@@ -1,5 +1,5 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { RoleRepo } from './reole.repo'
+import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common'
+import { RoleRepo } from './role.repo'
 import { CreateRoleBodyType, GetRolesQueryType, UpdateRoleBodyType } from './role.models'
 import { ProhibitedActionOnBaseRoleException, RoleAlreadyExistsException } from './role.error'
 import { isUniqueConstraintError } from 'src/shared/helpers'
@@ -54,6 +54,13 @@ export class RoleService {
 
   async update({ id, data, updatedById }: { id: number; data: UpdateRoleBodyType; updatedById: number }) {
     try {
+      const role = await this.roleRepo.findById(id)
+      if (!role) {
+        throw new NotFoundException()
+      }
+      if (role.name === RoleName.Admin) {
+        throw new ForbiddenException('Không được cập nhật')
+      }
       const updatedRole = await this.roleRepo.update({
         id,
         updatedById,
@@ -75,6 +82,14 @@ export class RoleService {
   async delete({ id, deletedById }: { id: number; deletedById: number }) {
     try {
       // await this.verifyRole(id)
+      const role = await this.roleRepo.findById(id)
+      if (!role) {
+        throw new NotFoundException()
+      }
+      const arrayRoles: string[] = [RoleName.Admin, RoleName.Client, RoleName.Seller]
+      if (arrayRoles.includes(role.name)) {
+        throw new ForbiddenException('Không được Xóa')
+      }
       await this.roleRepo.delete({
         id,
         deletedById,

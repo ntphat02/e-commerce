@@ -76,20 +76,20 @@ export class RoleRepo {
     data: UpdateRoleBodyType
   }): Promise<RoleWithPermissionsType> {
     // Kiểm tra nếu có bất cứ permissionId nào mà đã soft delete thì không cho phép cập nhật
-    if (data.permissionIds.length > 0) {
-      const permissions = await this.prismaService.permission.findMany({
-        where: {
-          id: {
-            in: data.permissionIds,
-          },
-        },
-      })
-      const deletedPermission = permissions.filter((permission) => permission.deletedAt)
-      if (deletedPermission.length > 0) {
-        const deletedIds = deletedPermission.map((permission) => permission.id).join(', ')
-        throw new Error(`Permission with id has been deleted: ${deletedIds}`)
-      }
-    }
+    // if (data.permissionIds.length > 0) {
+    //   const permissions = await this.prismaService.permission.findMany({
+    //     where: {
+    //       id: {
+    //         in: data.permissionIds,
+    //       },
+    //     },
+    //   })
+    //   const deletedPermission = permissions.filter((permission) => permission.deletedAt)
+    //   if (deletedPermission.length > 0) {
+    //     const deletedIds = deletedPermission.map((permission) => permission.id).join(', ')
+    //     throw new Error(`Permission with id has been deleted: ${deletedIds}`)
+    //   }
+    // }
 
     return this.prismaService.role.update({
       where: {

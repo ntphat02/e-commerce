@@ -9,6 +9,8 @@ import { ApiKeyGuard } from './guards/api-key.guard'
 import { RoleServices } from './services/role.service'
 import { ShareUserRepository } from './repositories/shared.user.repo'
 import { EmailService } from './services/email.service'
+import { APP_GUARD } from '@nestjs/core'
+import { AuthenticationGuard } from './guards/authentication.guard'
 const sharedService = [
   PrismaService,
   HashingService,
@@ -22,7 +24,14 @@ const sharedService = [
 ]
 @Global()
 @Module({
-  providers: sharedService,
+  providers: [
+    ...sharedService,
+    AccessTokenAuthGuard,
+    {
+      provide: APP_GUARD,
+      useClass: AuthenticationGuard,
+    },
+  ],
   exports: sharedService,
   imports: [JwtModule],
 })

@@ -4,7 +4,7 @@ import { AUTH_TYPE_KEY } from '../decorators/auth.decorator'
 import { AccessTokenAuthGuard } from './access-token.guard'
 import { AuthType, AutypeDecoratorPaload, ConditionGuard } from '../constants/auth.constant'
 import { ApiKeyGuard } from './api-key.guard'
-
+@Injectable()
 export class AuthenticationGuard implements CanActivate {
   private readonly authTypeGuardMap: Record<string, CanActivate>
 
