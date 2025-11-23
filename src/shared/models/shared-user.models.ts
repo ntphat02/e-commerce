@@ -1,6 +1,5 @@
 import z from 'zod'
 import { StatusType } from '../constants/auth.constant'
-import { UserStatus } from '@prisma/client'
 
 export const UserSchema = z.object({
   id: z.number(),
