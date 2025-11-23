@@ -34,7 +34,6 @@ export class LanguageController {
   async creatLanguage(@Body() body: CreateLanguageBodyDTO, @Req() req: Request) {
     const accessToken = req.headers['authorization']?.split(' ')[1] as string
     const { userId } = await this.tokenService.verifyAccessToken(accessToken)
-
     const result = await this.languageService.createLanguage({
       data: body,
       createdById: userId,

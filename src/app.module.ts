@@ -9,9 +9,10 @@ import CustomZodValidationPipe from './shared/pipes/customzod-validation.pipe'
 import { ZodSerializerInterceptor } from 'nestjs-zod'
 import { LanguageModule } from './routes/language/language.module'
 import { PermissionModule } from './routes/permission/permission.module'
+import { RoleModule } from './routes/role/role.module'
 
 @Module({
-  imports: [ConfigModule.forRoot(), SharedModule, AuthModule, LanguageModule, PermissionModule],
+  imports: [ConfigModule.forRoot(), SharedModule, AuthModule, LanguageModule, PermissionModule, RoleModule],
   controllers: [AppController],
   providers: [
     AppService,

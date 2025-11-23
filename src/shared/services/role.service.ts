@@ -16,6 +16,7 @@ export class RoleServices {
         name: RoleName.Client,
       },
     })
+    console.log(role)
 
     this.roleCache = role.id
     return role.id
