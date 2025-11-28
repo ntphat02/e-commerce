@@ -20,13 +20,13 @@ export class PermissionController {
   ) {}
 
   @Get()
-  @ZodSerializerDto(GetPermisionDTO)
+  // @ZodSerializerDto(GetPermisionDTO)
   async findList(@Query() query: GetPermisstionQueryDTO) {
     return this.permissionService.findList(query)
   }
 
   @Get(':permissionId')
-  @ZodSerializerDto(GetPermisionDTO)
+  // @ZodSerializerDto(GetPermisionDTO)
   async findById(@Param() params: GetPerimissionParamDTO) {
     return this.permissionService.findById(params.permissionId)
   }

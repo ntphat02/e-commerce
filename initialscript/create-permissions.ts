@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core'
 import { throws } from 'assert'
 import { AppModule } from 'src/app.module'
-import { HTTPMethod } from 'src/shared/constants/role.constant'
+import { HTTPMethod, RoleName } from 'src/shared/constants/role.constant'
 import { PrismaService } from 'src/shared/services/prisma.service'
 
 const prisma = new PrismaService()
@@ -20,11 +20,12 @@ async function bootstrap() {
       if (layer.route) {
         const path = layer.route?.path
         const method = String(layer.route?.stack[0].method).toUpperCase() as keyof typeof HTTPMethod
-
+        const module = path.split('/')[1]
         return {
           path,
           method,
           name: method + ' ' + path,
+          module,
         }
       }
     })
@@ -72,6 +73,57 @@ async function bootstrap() {
   } else {
     console.log('No permissions to add')
   }
+
+  // Lấy lại permissions trong database sau khi thêm mới (hoặc bị xóa)
+  const updatedPermissionsInDb = await prisma.permission.findMany({
+    where: {
+      deletedAt: null,
+    },
+  })
+
+  // Cập nhật lại các permissions trong Admin Role
+  const adminRole = await prisma.role.findFirstOrThrow({
+    where: {
+      name: RoleName.Admin,
+      deletedAt: null,
+    },
+  })
+
+  await prisma.role.update({
+    where: {
+      id: adminRole.id,
+    },
+    data: {
+      permissions: {
+        set: updatedPermissionsInDb.map((item) => ({ id: item.id })),
+      },
+    },
+  })
+
+  const userRole = await prisma.role.findFirstOrThrow({
+    where: {
+      name: RoleName.Client,
+      deletedAt: null,
+    },
+  })
+
+  const userPermissions = await prisma.permission.findMany({
+    where: {
+      module: 'users',
+      deletedAt: null,
+    },
+  })
+
+  await prisma.role.update({
+    where: {
+      id: userRole.id,
+    },
+    data: {
+      permissions: {
+        set: userPermissions.map((p) => ({ id: p.id })),
+      },
+    },
+  })
   process.exit(0)
 }
 bootstrap()

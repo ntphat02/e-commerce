@@ -5,6 +5,8 @@ export const PermissionSchema = z.object({
   id: z.number(),
   name: z.string().max(500),
   path: z.string().max(500),
+
+  module: z.string().max(500),
   method: z.enum([
     HTTPMethod.POST,
     HTTPMethod.GET,
