@@ -17,6 +17,8 @@ export const generateRandomOTP = () => {
 }
 
 export const generateRandomFileName = (file: string) => {
+  // path.extname => để lấy đuối ra ví dụ .jpb
   const ext = path.extname(file)
+
   return `${uuidv4()}${ext}`
 }

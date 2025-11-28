@@ -4,8 +4,8 @@ import { MulterModule } from '@nestjs/platform-express'
 import multer from 'multer'
 import path from 'path'
 import { generateRandomFileName } from 'src/shared/helpers'
-import { log } from 'console'
-
+import fs, { existsSync, mkdir, mkdirSync } from 'fs'
+// path.resolve  dùng để tạo đường dẫn
 const UPLOAD_DIR = path.resolve('upload')
 
 const storage = multer.diskStorage({
@@ -13,9 +13,7 @@ const storage = multer.diskStorage({
     cb(null, UPLOAD_DIR)
   },
   filename: function (req, file, cb) {
-    // console.log(file)
     const newFileName = generateRandomFileName(file.originalname)
-    console.log('newFileName', newFileName)
 
     cb(null, newFileName)
   },
@@ -29,4 +27,10 @@ const storage = multer.diskStorage({
   ],
   controllers: [MediaController],
 })
-export class MediaModule {}
+export class MediaModule {
+  constructor() {
+    if (!existsSync(UPLOAD_DIR)) {
+      mkdirSync(UPLOAD_DIR, { recursive: true })
+    }
+  }
+}
