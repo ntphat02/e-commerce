@@ -18,7 +18,6 @@ export class AccessTokenAuthGuard implements CanActivate {
     return true
   }
 
-  //1 lấy access Token từ header
   private extraAccessTokenFromHeader(request: any): string {
     const accessToken = request.headers['authorization']?.split(' ')[1]
 
@@ -28,7 +27,6 @@ export class AccessTokenAuthGuard implements CanActivate {
     return accessToken
   }
 
-  //2 lấy ra thông tin
   private async extraAndValidateToken(request: any): Promise<AccessTokenPayload> {
     const accessToken = this.extraAccessTokenFromHeader(request)
     try {
@@ -39,10 +37,9 @@ export class AccessTokenAuthGuard implements CanActivate {
       throw new UnauthorizedException('Error.InvailidAccessToken')
     }
   }
-
-  //3 phần quyên
   private async validateUserPermission(decodedAccessToken: AccessTokenPayload, request: any): Promise<void> {
     const roleId = decodedAccessToken.roleId
+
     const path = request.route.path
     const method = request.method
     const role = await this.prismaService.role

@@ -25,7 +25,6 @@ export class RoleController {
   @Get()
   list(@Query() query: GetRolesQueryDTO, @ActiveUser() userId: number) {
     console.log(userId)
-
     return this.roleService.list({
       page: query.page,
       limit: query.limit,

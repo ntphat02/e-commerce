@@ -10,9 +10,20 @@ import { ZodSerializerInterceptor } from 'nestjs-zod'
 import { LanguageModule } from './routes/language/language.module'
 import { PermissionModule } from './routes/permission/permission.module'
 import { RoleModule } from './routes/role/role.module'
+import { UserModule } from './routes/user/user.module'
+import { MediaModule } from './routes/media/media.module'
 
 @Module({
-  imports: [ConfigModule.forRoot(), SharedModule, AuthModule, LanguageModule, PermissionModule, RoleModule],
+  imports: [
+    ConfigModule.forRoot(),
+    SharedModule,
+    AuthModule,
+    LanguageModule,
+    PermissionModule,
+    RoleModule,
+    UserModule,
+    MediaModule,
+  ],
   controllers: [AppController],
   providers: [
     AppService,

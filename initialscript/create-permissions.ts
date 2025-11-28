@@ -100,6 +100,30 @@ async function bootstrap() {
     },
   })
 
+  const userRole = await prisma.role.findFirstOrThrow({
+    where: {
+      name: RoleName.Client,
+      deletedAt: null,
+    },
+  })
+
+  const userPermissions = await prisma.permission.findMany({
+    where: {
+      module: 'users',
+      deletedAt: null,
+    },
+  })
+
+  await prisma.role.update({
+    where: {
+      id: userRole.id,
+    },
+    data: {
+      permissions: {
+        set: userPermissions.map((p) => ({ id: p.id })),
+      },
+    },
+  })
   process.exit(0)
 }
 bootstrap()

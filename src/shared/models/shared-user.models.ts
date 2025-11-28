@@ -18,4 +18,9 @@ export const UserSchema = z.object({
   updatedAt: z.date(),
 })
 
+export const UserResShema = UserSchema.omit({
+  password: true,
+  totpSecret: true,
+})
+export type UserResType = z.infer<typeof UserResShema>
 export type UserType = z.infer<typeof UserSchema>

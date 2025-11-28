@@ -125,6 +125,24 @@ export const ForgotPasswordBodySchema = z
     }
   })
 
+export const changePasswordSchema = z
+  .object({
+    password: string().min(6).max(100),
+    newPassword: string().min(6).max(100),
+    confirmNewPassword: string().min(6).max(100),
+  })
+
+  .strict()
+  .superRefine(({ confirmNewPassword, newPassword }, ctx) => {
+    if (newPassword !== confirmNewPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Mật khẩu xác nhận không khớp',
+        path: ['comfirmPassword'],
+      })
+    }
+  })
+
 export const DisableTwoFABodySchema = z
   .object({
     totpCode: string().length(6).optional(),
@@ -165,6 +183,7 @@ export type RefreshTokenResponType = LoginResType
 export type LogoutBodyType = z.infer<typeof RefreshTokenBodySchema>
 export type GoogleAuthStateType = z.infer<typeof GoogleAuthStateTypeSChema>
 export type GetAuthorizationUrlResType = z.infer<typeof GetAuthorizationUriResSchema>
-export type ForgotPasswordBodyType = z.infer<typeof ForgotPasswordBodySchema>
 export type DisableTwoFABodyType = z.infer<typeof DisableTwoFABodySchema>
+export type ForgotPasswordBodyType = z.infer<typeof ForgotPasswordBodySchema>
+export type changePasswordType = z.infer<typeof changePasswordSchema>
 export type TwoFAResType = z.infer<typeof TwoFAResSchema>
