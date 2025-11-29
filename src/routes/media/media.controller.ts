@@ -17,14 +17,15 @@ import type { Request, Response } from 'express'
 import path from 'path'
 import { UPLOAD_DIR } from 'src/shared/constants/other.constant'
 import { IsPublic } from 'src/shared/decorators/auth.decorator'
-import { error } from 'console'
+import { error, log } from 'console'
+import { S3Service } from 'src/shared/services/S3.service'
 @Controller('media')
 export class MediaController {
-  constructor() {}
+  constructor(private readonly s3Service: S3Service) {}
 
   @Post('images/upload')
   @UseInterceptors(FilesInterceptor('files', 50))
-  uploadFile(
+  async uploadFile(
     @UploadedFiles(
       new ParseFilePipe({
         validators: [
@@ -39,10 +40,22 @@ export class MediaController {
     )
     files: Array<Express.Multer.File>,
   ) {
-    // Sửa lỗi cú pháp, trả về array các object chứa URL
-    return files.map((file) => ({
-      url: `${envConfig.PREFIX_PATH}/${file.filename}`,
-    }))
+    const result = await Promise.all(
+      files.map((file) => {
+        return this.s3Service
+          .uploadFile({
+            fileName: file.filename,
+            filePath: file.path,
+            contentType: file.mimetype,
+          })
+          .then((res) => {
+            console.log(res)
+
+            return { url: res.Location }
+          })
+      }),
+    )
+    return result
   }
 
   @Get('static/:fileName')
