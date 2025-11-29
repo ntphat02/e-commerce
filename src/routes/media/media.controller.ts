@@ -19,6 +19,7 @@ import { UPLOAD_DIR } from 'src/shared/constants/other.constant'
 import { IsPublic } from 'src/shared/decorators/auth.decorator'
 import { error, log } from 'console'
 import { S3Service } from 'src/shared/services/S3.service'
+import { ParseFilePipeUnlick } from './parse-file-with-unlink.pipe'
 @Controller('media')
 export class MediaController {
   constructor(private readonly s3Service: S3Service) {}
@@ -27,9 +28,9 @@ export class MediaController {
   @UseInterceptors(FilesInterceptor('files', 50))
   async uploadFile(
     @UploadedFiles(
-      new ParseFilePipe({
+      new ParseFilePipeUnlick({
         validators: [
-          new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }), // 2MB
+          new MaxFileSizeValidator({ maxSize: 1024 }), // 2MB
           // Sửa regex để khớp với MIME Types: image/jpeg, image/png, v.v.
           new FileTypeValidator({
             fileType: /.(jpg|jpeg|png|webp)$/i,
@@ -49,8 +50,6 @@ export class MediaController {
             contentType: file.mimetype,
           })
           .then((res) => {
-            console.log(res)
-
             return { url: res.Location }
           })
       }),
