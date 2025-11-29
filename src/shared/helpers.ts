@@ -16,7 +16,7 @@ export const generateRandomOTP = () => {
   return String(randomInt(100000, 1000000))
 }
 
-export const generateRandomFileName = (file: string) => {
-  const ext = path.extname(file)
+export const generateRandomFileName = (file?: string) => {
+  const ext = file ? path.extname(file) : ''
   return `${uuidv4()}${ext}`
 }

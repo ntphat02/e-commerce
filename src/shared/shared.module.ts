@@ -11,6 +11,7 @@ import { ShareUserRepository } from './repositories/shared.user.repo'
 import { EmailService } from './services/email.service'
 import { APP_GUARD } from '@nestjs/core'
 import { AuthenticationGuard } from './guards/authentication.guard'
+import { S3Service } from './services/S3.service'
 const sharedService = [
   PrismaService,
   HashingService,
@@ -21,6 +22,7 @@ const sharedService = [
   RoleServices,
   ShareUserRepository,
   EmailService,
+  S3Service,
 ]
 @Global()
 @Module({
