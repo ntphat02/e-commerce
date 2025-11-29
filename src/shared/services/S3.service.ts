@@ -1,9 +1,10 @@
-import { S3 } from '@aws-sdk/client-s3'
+import { PutObjectCommand, S3 } from '@aws-sdk/client-s3'
 import { Injectable } from '@nestjs/common'
 import envConfig from '../config'
 import { Upload } from '@aws-sdk/lib-storage'
 import { readFileSync } from 'fs'
-
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import mime from 'mime-types'
 @Injectable()
 export class S3Service {
   private s3: S3
@@ -33,6 +34,12 @@ export class S3Service {
     })
 
     return parallelUploads3.done()
+  }
+
+  createPresignedUrlWithClient(fileName: string) {
+    const contentType = mime.lookup(fileName) || 'application/octet-stream'
+    const command = new PutObjectCommand({ Bucket: envConfig.S3_NAME, Key: fileName, ContentType: contentType })
+    return getSignedUrl(this.s3, command, { expiresIn: 3600 })
   }
 }
 

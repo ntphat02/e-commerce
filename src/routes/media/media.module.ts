@@ -6,6 +6,8 @@ import path from 'path'
 import { generateRandomFileName } from 'src/shared/helpers'
 import fs, { existsSync, mkdir, mkdirSync } from 'fs'
 import { UPLOAD_DIR } from 'src/shared/constants/other.constant'
+import { S3Service } from 'src/shared/services/S3.service'
+import { MediaService } from './media.service'
 // path.resolve  dùng để tạo đường dẫn
 
 const storage = multer.diskStorage({
@@ -25,6 +27,7 @@ const storage = multer.diskStorage({
       storage,
     }),
   ],
+  providers: [S3Service, MediaService],
   controllers: [MediaController],
 })
 export class MediaModule {

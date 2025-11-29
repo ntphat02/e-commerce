@@ -1,5 +1,6 @@
 // Trong file MediaController.ts
 import {
+  Body,
   Controller,
   FileTypeValidator,
   Get,
@@ -20,9 +21,13 @@ import { IsPublic } from 'src/shared/decorators/auth.decorator'
 import { error, log } from 'console'
 import { S3Service } from 'src/shared/services/S3.service'
 import { ParseFilePipeUnlick } from './parse-file-with-unlink.pipe'
+import { MediaService } from './media.service'
 @Controller('media')
 export class MediaController {
-  constructor(private readonly s3Service: S3Service) {}
+  constructor(
+    private readonly s3Service: S3Service,
+    private readonly mediaService: MediaService,
+  ) {}
 
   @Post('images/upload')
   @UseInterceptors(FilesInterceptor('files', 50))
@@ -30,8 +35,8 @@ export class MediaController {
     @UploadedFiles(
       new ParseFilePipeUnlick({
         validators: [
-          new MaxFileSizeValidator({ maxSize: 1024 }), // 2MB
-          // Sửa regex để khớp với MIME Types: image/jpeg, image/png, v.v.
+          new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }), // 2MB
+
           new FileTypeValidator({
             fileType: /.(jpg|jpeg|png|webp)$/i,
             skipMagicNumbersValidation: true,
@@ -41,20 +46,7 @@ export class MediaController {
     )
     files: Array<Express.Multer.File>,
   ) {
-    const result = await Promise.all(
-      files.map((file) => {
-        return this.s3Service
-          .uploadFile({
-            fileName: file.filename,
-            filePath: file.path,
-            contentType: file.mimetype,
-          })
-          .then((res) => {
-            return { url: res.Location }
-          })
-      }),
-    )
-    return result
+    return this.mediaService.uploadFile(files)
   }
 
   @Get('static/:fileName')
@@ -68,5 +60,11 @@ export class MediaController {
         })
       }
     })
+  }
+
+  @Post('images/upload/presigned-url')
+  @IsPublic()
+  async createPresignedUrl(@Body() body: { filename: string }) {
+    return this.mediaService.getPresignUrl(body)
   }
 }
