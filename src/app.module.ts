@@ -18,8 +18,8 @@ import { AcceptLanguageResolver, I18nModule, QueryResolver } from 'nestjs-i18n'
 import path from 'path'
 import { CategoryModule } from './routes/category/category.module'
 import { CategoryTranslationModule } from './routes/category/category-translation/category-translation.module'
-import { ProductModule } from './product/product.module'
-import { ProductTranslationModule } from './product/product-translation/product-translation.module'
+import { ProductModule } from './routes/product/product.module'
+import { ProductTranslationModule } from './routes/product/product-translation/product-translation.module'
 
 console.log(path.join(__dirname, '/i18n/'))
 

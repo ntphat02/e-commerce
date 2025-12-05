@@ -1,4 +1,4 @@
-import { VariantsType } from './product/product.models'
+import { VariantsType } from './routes/product/product.models'
 
 declare global {
   namespace PrismaJson {

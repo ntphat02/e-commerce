@@ -15,7 +15,7 @@ import { MessageResDTO } from 'src/shared/dtos/res.dto'
 export class ProductTranslationController {
   constructor(private readonly productTranslationService: ProductTranslationService) {}
 
-  @Get('productTranslationId')
+  @Get(':productTranslationId')
   @ZodSerializerDto(GetProductTranslationDetailResDTO)
   findById(@Param() params: GetProductTranslationParamsDTO) {
     return this.productTranslationService.findById(params.productTranslationId)
