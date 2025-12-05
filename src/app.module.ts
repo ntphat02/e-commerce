@@ -14,6 +14,17 @@ import { UserModule } from './routes/user/user.module'
 import { MediaModule } from './routes/media/media.module'
 import { BrandModule } from './routes/brand/brand.module'
 import { BrandTranslationModule } from './routes/brand/brand-translation/brand-translation.module'
+<<<<<<< Updated upstream
+=======
+import { AcceptLanguageResolver, I18nModule, QueryResolver } from 'nestjs-i18n'
+import path from 'path'
+import { CategoryModule } from './routes/category/category.module'
+import { CategoryTranslationModule } from './routes/category/category-translation/category-translation.module'
+import { ProductModule } from './product/product.module'
+import { ProductTranslationModule } from './product/product-translation/product-translation.module'
+
+console.log(path.join(__dirname, '/i18n/'))
+>>>>>>> Stashed changes
 
 @Module({
   imports: [
@@ -27,6 +38,13 @@ import { BrandTranslationModule } from './routes/brand/brand-translation/brand-t
     MediaModule,
     BrandModule,
     BrandTranslationModule,
+<<<<<<< Updated upstream
+=======
+    CategoryModule,
+    CategoryTranslationModule,
+    ProductModule,
+    ProductTranslationModule,
+>>>>>>> Stashed changes
   ],
   controllers: [AppController],
   providers: [
