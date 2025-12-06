@@ -4,6 +4,7 @@ import { CategoryIncludeTranslationSchema } from 'src/routes/category/category.m
 import { BrandIncludeTranslationDTO } from 'src/routes/brand/brand.dto'
 import { BrandIncludeTranslationSchema } from 'src/routes/brand/brand.models'
 import { ProductTranslationSchema } from './product-translation/product-translation.models'
+import { IsPublic } from 'src/shared/decorators/auth.decorator'
 
 function generateSKUs(variants: VariantsType) {
   // Hàm hỗ trợ để tạo tất cả tổ hợp
@@ -52,6 +53,7 @@ export const ProductSchema = z.object({
   updatedAt: z.date(),
 })
 
+//Dành cho Client và Guest
 export const GetProductQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().default(10),
@@ -60,6 +62,14 @@ export const GetProductQuerySchema = z.object({
   categories: z.array(z.coerce.number().int().positive()).optional(),
   minPrice: z.coerce.number().int().positive().optional(),
   maxPrice: z.coerce.number().int().positive().optional(),
+  createdById: z.coerce.number().int().positive().optional(),
+})
+
+//Admin và Seller
+
+export const GetManageProductQuerySchema = GetProductQuerySchema.extend({
+  isPublic: z.coerce.boolean().optional(),
+  createdById: z.coerce.number().int().positive(),
 })
 
 export const GetProductResSchema = z.object({
@@ -109,6 +119,7 @@ export type VariantsType = z.infer<typeof VariantsSchema>
 export type GetProductResType = z.infer<typeof GetProductResSchema>
 
 export type GetProductQueryType = z.infer<typeof GetProductQuerySchema>
+export type GetManageProductQueryType = z.infer<typeof GetManageProductQuerySchema>
 export type GetProductParamsType = z.infer<typeof GetProductParamsSchema>
 export type GetProductDetailType = z.infer<typeof GetProductDetailSchema>
 export type CreateProductBodyType = z.infer<typeof CreateProductBodySchema>

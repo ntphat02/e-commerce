@@ -225,6 +225,8 @@ export class AuthService {
       code: otp,
     })
 
+    console.log(otp)
+
     if (error) {
       throw SendOtpFailed
     }

@@ -3,7 +3,8 @@ import { throws } from 'assert'
 import { AppModule } from 'src/app.module'
 import { HTTPMethod, RoleName } from 'src/shared/constants/role.constant'
 import { PrismaService } from 'src/shared/services/prisma.service'
-
+// const MODULE_SELLER = ['AUTH', 'MEDIA', 'MANAGE-PRODUCT', 'PRODUCT-TRANSLATION', 'PROFILE']
+const MODULE_SELLER = ['auth', 'media', 'product-translations', 'users']
 const prisma = new PrismaService()
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
@@ -82,9 +83,84 @@ async function bootstrap() {
   })
 
   // Cập nhật lại các permissions trong Admin Role
+  // const adminRole = await prisma.role.findFirstOrThrow({
+  //   where: {
+  //     name: RoleName.Admin,
+  //     deletedAt: null,
+  //   },
+  // })
+
+  // await prisma.role.update({
+  //   where: {
+  //     id: adminRole.id,
+  //   },
+  //   data: {
+  //     permissions: {
+  //       set: updatedPermissionsInDb.map((item) => ({ id: item.id })),
+  //     },
+  //   },
+  // })
+
+  const adminPermissionIds = updatedPermissionsInDb.map((item) => ({
+    id: item.id,
+  }))
+
+  const sellerPermissionIds = updatedPermissionsInDb
+    .filter((item) => MODULE_SELLER.includes(item.module))
+    .map((item) => ({
+      id: item.id,
+    }))
+
+  const userPermissionIds = updatedPermissionsInDb
+    .filter((item) => item.module.includes('users'))
+    .map((item) => ({
+      id: item.id,
+    }))
+
+  await Promise.all([
+    updateRole(adminPermissionIds, RoleName.Admin),
+    updateRole(sellerPermissionIds, RoleName.Seller),
+    updateRole(userPermissionIds, RoleName.Client),
+  ])
+
+  console.log(updatedPermissionsInDb.filter((item) => MODULE_SELLER.includes(item.module)))
+
+  updateRole(adminPermissionIds, RoleName.Admin)
+  updateRole(sellerPermissionIds, RoleName.Seller)
+  updateRole(userPermissionIds, RoleName.Client)
+
+  // role user
+  // const userRole = await prisma.role.findFirstOrThrow({
+  //   where: {
+  //     name: RoleName.Client,
+  //     deletedAt: null,
+  //   },
+  // })
+
+  // const userPermissions = await prisma.permission.findMany({
+  //   where: {
+  //     module: 'users',
+  //     deletedAt: null,
+  //   },
+  // })
+
+  // await prisma.role.update({
+  //   where: {
+  //     id: userRole.id,
+  //   },
+  //   data: {
+  //     permissions: {
+  //       set: userPermissions.map((p) => ({ id: p.id })),
+  //     },
+  //   },
+  // })
+  process.exit(0)
+}
+
+const updateRole = async (permissionIds: { id: number }[], roleName: string) => {
   const adminRole = await prisma.role.findFirstOrThrow({
     where: {
-      name: RoleName.Admin,
+      name: roleName,
       deletedAt: null,
     },
   })
@@ -95,35 +171,10 @@ async function bootstrap() {
     },
     data: {
       permissions: {
-        set: updatedPermissionsInDb.map((item) => ({ id: item.id })),
+        set: permissionIds,
       },
     },
   })
-
-  const userRole = await prisma.role.findFirstOrThrow({
-    where: {
-      name: RoleName.Client,
-      deletedAt: null,
-    },
-  })
-
-  const userPermissions = await prisma.permission.findMany({
-    where: {
-      module: 'users',
-      deletedAt: null,
-    },
-  })
-
-  await prisma.role.update({
-    where: {
-      id: userRole.id,
-    },
-    data: {
-      permissions: {
-        set: userPermissions.map((p) => ({ id: p.id })),
-      },
-    },
-  })
-  process.exit(0)
 }
+
 bootstrap()
