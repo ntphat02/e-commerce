@@ -17,7 +17,7 @@ export class ProductController {
     })
   }
 
-  @Get()
+  @Get(':productId')
   @ZodSerializerDto(GetProductDetailDTO)
   findById(@Param() params: GetProductParamsDTO) {
     return this.productService.getDeital({ productId: params.productId })

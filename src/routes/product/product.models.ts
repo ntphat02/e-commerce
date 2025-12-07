@@ -68,7 +68,7 @@ export const GetProductQuerySchema = z.object({
 //Admin và Seller
 
 export const GetManageProductQuerySchema = GetProductQuerySchema.extend({
-  isPublic: z.coerce.boolean().optional(),
+  isPublic: z.preprocess((value) => value === 'true', z.boolean()).optional(),
   createdById: z.coerce.number().int().positive(),
 })
 
@@ -111,6 +111,34 @@ export const CreateProductBodySchema = ProductSchema.pick({
     skus: z.array(UpsertSKUDodySchema),
   })
   .strict()
+  .superRefine(({ variants, skus }, ctx) => {
+    // Kiểm tra xem số lượng SKU có hợp lệ hay không
+    const skuValueArray = generateSKUs(variants)
+    if (skus.length !== skuValueArray.length) {
+      return ctx.addIssue({
+        code: 'custom',
+        path: ['skus'],
+        message: `Số lượng SKU nên là ${skuValueArray.length}. Vui lòng kiểm tra lại.`,
+      })
+    }
+
+    // Kiểm tra từng SKU có hợp lệ hay không
+    let wrongSKUIndex = -1
+    const isValidSKUs = skus.every((sku, index) => {
+      const isValid = sku.value === skuValueArray[index].value
+      if (!isValid) {
+        wrongSKUIndex = index
+      }
+      return isValid
+    })
+    if (!isValidSKUs) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['skus'],
+        message: `Giá trị SKU index ${wrongSKUIndex} không hợp lệ. Vui lòng kiểm tra lại.`,
+      })
+    }
+  })
 
 export const UpdateProductBodySchema = CreateProductBodySchema
 

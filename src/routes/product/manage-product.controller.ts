@@ -14,14 +14,19 @@ import { ActiveUser } from 'src/shared/decorators/active-user.decorator'
 
 import { MessageResDTO } from 'src/shared/dtos/res.dto'
 
-@IsPublic()
 @Controller('manage-product/products')
 export class ProductManageController {
   constructor(private readonly productService: ProductManageService) {}
 
   @Get()
   @ZodSerializerDto(GetProductResDTO)
-  list(@Query() query: GetManageProductQueryDTO, @ActiveUser('userId', 'roleName') userId: number, roleName: string) {
+  list(
+    @Query() query: GetManageProductQueryDTO,
+    @ActiveUser('userId') userId: number,
+    @ActiveUser('roleName') roleName: string,
+  ) {
+    console.log(query)
+
     return this.productService.list({
       query,
       roleNameResquest: roleName,
@@ -29,9 +34,13 @@ export class ProductManageController {
     })
   }
 
-  @Get()
+  @Get(':productId')
   @ZodSerializerDto(GetProductDetailDTO)
-  findByid(@Param() params: GetProductParamsDTO, @ActiveUser('userId', 'roleName') userId: number, roleName: string) {
+  findByid(
+    @Param() params: GetProductParamsDTO,
+    @ActiveUser('userId') userId: number,
+    @ActiveUser('roleName') roleName: string,
+  ) {
     return this.productService.getDetail({
       productId: params.productId,
       userIdResquest: userId,
@@ -40,7 +49,6 @@ export class ProductManageController {
   }
 
   @Post()
-  @ZodSerializerDto(GetProductDetailDTO)
   createProduct(@ActiveUser('userId') userId: number, @Body() body: CreateProductBodyDTO) {
     return this.productService.createProduct({
       data: body,
@@ -50,8 +58,8 @@ export class ProductManageController {
 
   @Put(':productId')
   updateProduct(
-    @ActiveUser('userId', 'roleName') userId: number,
-    roleName: string,
+    @ActiveUser('userId') userId: number,
+    @ActiveUser('roleName') roleName: string,
     @Body() body: UpdateProductBodyDTO,
     @Param() params: GetProductParamsDTO,
   ) {
@@ -67,8 +75,8 @@ export class ProductManageController {
   @ZodSerializerDto(MessageResDTO)
   deleteProduct(
     @Param() params: GetProductParamsDTO,
-    @ActiveUser('userId', 'roleName') userId: number,
-    roleName: string,
+    @ActiveUser('userId') userId: number,
+    @ActiveUser('roleName') roleName: string,
   ) {
     return this.productService.deleteProduct({
       deletedById: userId,

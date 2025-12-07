@@ -4,7 +4,7 @@ import { AppModule } from 'src/app.module'
 import { HTTPMethod, RoleName } from 'src/shared/constants/role.constant'
 import { PrismaService } from 'src/shared/services/prisma.service'
 // const MODULE_SELLER = ['AUTH', 'MEDIA', 'MANAGE-PRODUCT', 'PRODUCT-TRANSLATION', 'PROFILE']
-const MODULE_SELLER = ['auth', 'media', 'product-translations', 'users']
+const MODULE_SELLER = ['auth', 'media', 'product-translations', 'users', 'manage-product']
 const prisma = new PrismaService()
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
@@ -122,8 +122,6 @@ async function bootstrap() {
     updateRole(sellerPermissionIds, RoleName.Seller),
     updateRole(userPermissionIds, RoleName.Client),
   ])
-
-  console.log(updatedPermissionsInDb.filter((item) => MODULE_SELLER.includes(item.module)))
 
   updateRole(adminPermissionIds, RoleName.Admin)
   updateRole(sellerPermissionIds, RoleName.Seller)

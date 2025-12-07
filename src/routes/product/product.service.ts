@@ -26,5 +26,6 @@ export class ProductService {
     if (!product) {
       throw new NotFoundException('Không tìm thấy sản phẩm')
     }
+    return product
   }
 }

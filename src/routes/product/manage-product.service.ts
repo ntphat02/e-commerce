@@ -38,11 +38,13 @@ export class ProductManageService {
       roleNameResquest: props.roleNameResquest,
       createdById: props.query.createdById,
     })
+
     const data = await this.productRepo.list({
       page: props.query.page,
       limit: props.query.limit,
       languageId: I18nContext.current()?.lang as string,
-      createById: props.query.createdById,
+      createdById: props.query.createdById,
+      isPublic: props.query.isPublic,
     })
     return data
   }
