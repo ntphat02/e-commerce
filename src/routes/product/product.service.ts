@@ -11,8 +11,14 @@ export class ProductService {
     const data = await this.productRepo.list({
       page: props.query.page,
       limit: props.query.limit,
-      isPublic: true,
       languageId: I18nContext.current()?.lang as string,
+      isPublic: true,
+      brandId: props.query.brandId,
+      name: props.query.name,
+      categories: props.query.categories,
+      minPrice: props.query.minPrice,
+      createdById: props.query.createdById,
+      maxPrice: props.query.maxPrice,
     })
     return data
   }

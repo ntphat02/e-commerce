@@ -45,6 +45,17 @@ export class ProductManageService {
       languageId: I18nContext.current()?.lang as string,
       createdById: props.query.createdById,
       isPublic: props.query.isPublic,
+      brandId: props.query.brandId,
+      name: props.query.name,
+      categories: props.query.categories,
+      minPrice: props.query.minPrice,
+      maxPrice: props.query.maxPrice,
+    })
+
+    this.validatePrivilege({
+      userIdResquest: props.userIdResquest,
+      roleNameResquest: props.roleNameResquest,
+      createdById: props.query.createdById,
     })
     return data
   }

@@ -25,8 +25,6 @@ export class ProductManageController {
     @ActiveUser('userId') userId: number,
     @ActiveUser('roleName') roleName: string,
   ) {
-    console.log(query)
-
     return this.productService.list({
       query,
       roleNameResquest: roleName,

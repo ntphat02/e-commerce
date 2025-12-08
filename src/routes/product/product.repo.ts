@@ -29,14 +29,13 @@ export class ProductRepo {
   }: {
     page: number
     limit: number
-    name?: number
+    name?: string
     brandId?: number[]
     categories?: number[]
     minPrice?: number
     maxPrice?: number
     createdById?: number
     isPublic?: boolean
-
     languageId: string
   }): Promise<GetProductResType> {
     const skip = (page - 1) * limit
@@ -54,6 +53,37 @@ export class ProductRepo {
       where = {
         ...where,
         OR: [{ publishedAt: null }, { publishedAt: { gt: new Date() } }],
+      }
+    }
+
+    if (name) {
+      where.name = {
+        contains: name,
+        mode: 'insensitive',
+      }
+    }
+
+    if (categories && categories.length > 0) {
+      where.categories = {
+        some: {
+          id: {
+            in: categories,
+          },
+        },
+      }
+    }
+
+    if (brandId && brandId.length > 0) {
+      where.brandId = {
+        in: brandId,
+      }
+    }
+
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      where.basePrice = {
+        // minPrice<=x<=maxPrice
+        gte: minPrice,
+        lte: maxPrice,
       }
     }
 

@@ -58,8 +58,22 @@ export const GetProductQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().default(10),
   name: z.string().optional(),
-  brandId: z.array(z.coerce.number().int().positive()).optional(),
-  categories: z.array(z.coerce.number().int().positive()).optional(),
+  brandId: z
+    .preprocess((value) => {
+      if (typeof value === 'string') {
+        return [Number(value)]
+      }
+      return value
+    }, z.array(z.coerce.number().int().positive()))
+    .optional(),
+  categories: z
+    .preprocess((value) => {
+      if (typeof value === 'string') {
+        return [Number(value)]
+      }
+      return value
+    }, z.array(z.coerce.number().int().positive()))
+    .optional(),
   minPrice: z.coerce.number().int().positive().optional(),
   maxPrice: z.coerce.number().int().positive().optional(),
   createdById: z.coerce.number().int().positive().optional(),
@@ -69,7 +83,7 @@ export const GetProductQuerySchema = z.object({
 
 export const GetManageProductQuerySchema = GetProductQuerySchema.extend({
   isPublic: z.preprocess((value) => value === 'true', z.boolean()).optional(),
-  createdById: z.coerce.number().int().positive(),
+  createdById: z.coerce.number().int().positive().optional(),
 })
 
 export const GetProductResSchema = z.object({
