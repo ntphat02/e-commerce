@@ -48,13 +48,12 @@ function generateSKUs(variants: Variant[]) {
 const variants: Variant[] = [
   {
     value: 'Màu sắc',
-    options: ['Đen', 'Trắng', 'Xanh', 'Xám'],
+    options: ['Đen'],
   },
   {
     value: 'Kích thước',
     options: ['S', 'M', 'L', 'X-L'],
   },
 ]
-
 const skuList = generateSKUs(variants)
 console.log(JSON.stringify(skuList))

@@ -1,9 +1,8 @@
 import z, { number } from 'zod'
 import { SKUSchema, UpsertSKUDodySchema } from './sku.models'
-import { CategoryIncludeTranslationSchema } from 'src/routes/category/category.model'
-import { BrandIncludeTranslationDTO } from 'src/routes/brand/brand.dto'
 import { BrandIncludeTranslationSchema } from 'src/routes/brand/brand.models'
 import { ProductTranslationSchema } from './product-translation/product-translation.models'
+import { ORDER_BY, SORT_BY } from 'src/shared/constants/other.constant'
 
 function generateSKUs(variants: VariantsType) {
   // Hàm hỗ trợ để tạo tất cả tổ hợp
@@ -52,14 +51,39 @@ export const ProductSchema = z.object({
   updatedAt: z.date(),
 })
 
+//Dành cho Client và Guest
 export const GetProductQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().default(10),
   name: z.string().optional(),
-  brandId: z.array(z.coerce.number().int().positive()).optional(),
-  categories: z.array(z.coerce.number().int().positive()).optional(),
+  brandId: z
+    .preprocess((value) => {
+      if (typeof value === 'string') {
+        return [Number(value)]
+      }
+      return value
+    }, z.array(z.coerce.number().int().positive()))
+    .optional(),
+  categories: z
+    .preprocess((value) => {
+      if (typeof value === 'string') {
+        return [Number(value)]
+      }
+      return value
+    }, z.array(z.coerce.number().int().positive()))
+    .optional(),
   minPrice: z.coerce.number().int().positive().optional(),
   maxPrice: z.coerce.number().int().positive().optional(),
+  createdById: z.coerce.number().int().positive().optional(),
+  orderBy: z.enum([ORDER_BY.Asc, ORDER_BY.Desc]).default(ORDER_BY.Desc),
+  sortBy: z.enum([SORT_BY.CreatedAt, SORT_BY.Price]).default(SORT_BY.CreatedAt),
+})
+
+//Admin và Seller
+
+export const GetManageProductQuerySchema = GetProductQuerySchema.extend({
+  isPublic: z.preprocess((value) => value === 'true', z.boolean()).optional(),
+  createdById: z.coerce.number().int().positive().optional(),
 })
 
 export const GetProductResSchema = z.object({
@@ -101,6 +125,34 @@ export const CreateProductBodySchema = ProductSchema.pick({
     skus: z.array(UpsertSKUDodySchema),
   })
   .strict()
+  .superRefine(({ variants, skus }, ctx) => {
+    // Kiểm tra xem số lượng SKU có hợp lệ hay không
+    const skuValueArray = generateSKUs(variants)
+    if (skus.length !== skuValueArray.length) {
+      return ctx.addIssue({
+        code: 'custom',
+        path: ['skus'],
+        message: `Số lượng SKU nên là ${skuValueArray.length}. Vui lòng kiểm tra lại.`,
+      })
+    }
+
+    // Kiểm tra từng SKU có hợp lệ hay không
+    let wrongSKUIndex = -1
+    const isValidSKUs = skus.every((sku, index) => {
+      const isValid = sku.value === skuValueArray[index].value
+      if (!isValid) {
+        wrongSKUIndex = index
+      }
+      return isValid
+    })
+    if (!isValidSKUs) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['skus'],
+        message: `Giá trị SKU index ${wrongSKUIndex} không hợp lệ. Vui lòng kiểm tra lại.`,
+      })
+    }
+  })
 
 export const UpdateProductBodySchema = CreateProductBodySchema
 
@@ -109,6 +161,7 @@ export type VariantsType = z.infer<typeof VariantsSchema>
 export type GetProductResType = z.infer<typeof GetProductResSchema>
 
 export type GetProductQueryType = z.infer<typeof GetProductQuerySchema>
+export type GetManageProductQueryType = z.infer<typeof GetManageProductQuerySchema>
 export type GetProductParamsType = z.infer<typeof GetProductParamsSchema>
 export type GetProductDetailType = z.infer<typeof GetProductDetailSchema>
 export type CreateProductBodyType = z.infer<typeof CreateProductBodySchema>
