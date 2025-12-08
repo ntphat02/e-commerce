@@ -1,10 +1,8 @@
 import z, { number } from 'zod'
 import { SKUSchema, UpsertSKUDodySchema } from './sku.models'
-import { CategoryIncludeTranslationSchema } from 'src/routes/category/category.model'
-import { BrandIncludeTranslationDTO } from 'src/routes/brand/brand.dto'
 import { BrandIncludeTranslationSchema } from 'src/routes/brand/brand.models'
 import { ProductTranslationSchema } from './product-translation/product-translation.models'
-import { IsPublic } from 'src/shared/decorators/auth.decorator'
+import { ORDER_BY, SORT_BY } from 'src/shared/constants/other.constant'
 
 function generateSKUs(variants: VariantsType) {
   // Hàm hỗ trợ để tạo tất cả tổ hợp
@@ -77,6 +75,8 @@ export const GetProductQuerySchema = z.object({
   minPrice: z.coerce.number().int().positive().optional(),
   maxPrice: z.coerce.number().int().positive().optional(),
   createdById: z.coerce.number().int().positive().optional(),
+  orderBy: z.enum([ORDER_BY.Asc, ORDER_BY.Desc]).default(ORDER_BY.Desc),
+  sortBy: z.enum([SORT_BY.CreatedAt, SORT_BY.Price]).default(SORT_BY.CreatedAt),
 })
 
 //Admin và Seller

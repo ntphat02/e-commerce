@@ -19,6 +19,8 @@ export class ProductService {
       minPrice: props.query.minPrice,
       createdById: props.query.createdById,
       maxPrice: props.query.maxPrice,
+      orderBy: props.query.orderBy,
+      sortBy: props.query.sortBy,
     })
     return data
   }

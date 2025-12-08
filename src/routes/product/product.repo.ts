@@ -3,12 +3,11 @@ import { PrismaService } from 'src/shared/services/prisma.service'
 import {
   CreateProductBodyType,
   GetProductDetailType,
-  GetProductQueryType,
   GetProductResType,
   ProductType,
   UpdateProductBodyType,
 } from './product.models'
-import { ALL_LANGUAGE_CODE } from 'src/shared/constants/other.constant'
+import { ALL_LANGUAGE_CODE, ORDER_TYPE, SORT_BY, SORT_BY_TYPE } from 'src/shared/constants/other.constant'
 import { Prisma } from '@prisma/client'
 
 @Injectable()
@@ -26,6 +25,8 @@ export class ProductRepo {
     minPrice,
     isPublic,
     languageId,
+    orderBy,
+    sortBy,
   }: {
     page: number
     limit: number
@@ -37,6 +38,8 @@ export class ProductRepo {
     createdById?: number
     isPublic?: boolean
     languageId: string
+    orderBy: ORDER_TYPE
+    sortBy: SORT_BY_TYPE
   }): Promise<GetProductResType> {
     const skip = (page - 1) * limit
     const take = limit
@@ -87,6 +90,16 @@ export class ProductRepo {
       }
     }
 
+    let caculatedOrderBy: Prisma.ProductOrderByWithRelationInput | Prisma.ProductOrderByWithRelationInput[] = {
+      createdAt: orderBy,
+    }
+
+    if (sortBy === SORT_BY.Price) {
+      caculatedOrderBy = {
+        basePrice: orderBy,
+      }
+    }
+
     const [totalItems, data] = await Promise.all([
       this.prismaService.product.count({
         where,
@@ -98,9 +111,8 @@ export class ProductRepo {
             where: languageId === ALL_LANGUAGE_CODE ? { deletedAt: null } : { languageId, deletedAt: null },
           },
         },
-        orderBy: {
-          createdAt: 'asc',
-        },
+
+        orderBy: caculatedOrderBy,
 
         skip,
         take,

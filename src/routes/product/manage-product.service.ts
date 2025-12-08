@@ -1,12 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 import { ProductRepo } from './product.repo'
-import {
-  CreateProductBodyType,
-  GetManageProductQueryType,
-  GetProductParamsType,
-  GetProductQueryType,
-  UpdateProductBodyType,
-} from './product.models'
+import { CreateProductBodyType, GetManageProductQueryType, UpdateProductBodyType } from './product.models'
 import { I18nContext } from 'nestjs-i18n'
 import { isNotFoundPrismaError } from 'src/shared/helpers'
 import { RoleName } from 'src/shared/constants/role.constant'
@@ -50,6 +44,8 @@ export class ProductManageService {
       categories: props.query.categories,
       minPrice: props.query.minPrice,
       maxPrice: props.query.maxPrice,
+      orderBy: props.query.orderBy,
+      sortBy: props.query.sortBy,
     })
 
     this.validatePrivilege({

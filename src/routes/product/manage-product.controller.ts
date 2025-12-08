@@ -7,11 +7,9 @@ import {
   GetProductResDTO,
   UpdateProductBodyDTO,
 } from './product.dto'
-import { IsPublic } from 'src/shared/decorators/auth.decorator'
 import { ZodSerializerDto } from 'nestjs-zod'
 import { ProductManageService } from './manage-product.service'
 import { ActiveUser } from 'src/shared/decorators/active-user.decorator'
-
 import { MessageResDTO } from 'src/shared/dtos/res.dto'
 
 @Controller('manage-product/products')

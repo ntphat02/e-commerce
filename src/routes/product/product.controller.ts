@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common'
+import { Controller, Get, Param, Query } from '@nestjs/common'
 import { ProductService } from './product.service'
 import { GetProductDetailDTO, GetProductParamsDTO, GetProductQueryDTO, GetProductResDTO } from './product.dto'
 import { IsPublic } from 'src/shared/decorators/auth.decorator'
