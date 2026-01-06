@@ -463,11 +463,17 @@ model Order {
 }
 
 model Payment {
-  id        Int           @id @default(autoincrement())
-  orders    Order[]
-  status    PaymentStatus
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  id             Int                   @id @default(autoincrement())
+  orders         Order[]
+  status         PaymentStatus
+  method         PaymentMethod         @default(COD)
+  amount         Float                 @default(0)
+  transactionId  String?               @db.VarChar(100)
+  bankCode       String?               @db.VarChar(50)
+  cardType       String?               @db.VarChar(50)
+  transactions   PaymentTransaction[]
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
 }
 
 model Websocket {
@@ -510,6 +516,9 @@ model ReviewMedia {
 
 model PaymentTransaction {
   id                 Int      @id @default(autoincrement())
+  paymentId          Int?
+  payment            Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  orderId            Int?
   gateway            String   @db.VarChar(100)
   transactionDate    DateTime @default(now())
   accountNumber      String?  @db.VarChar(100)
@@ -523,6 +532,9 @@ model PaymentTransaction {
   body               String?  @db.Text
 
   createdAt DateTime @default(now())
+
+  @@index([paymentId])
+  @@index([orderId])
 }
 
 model Message {
@@ -578,4 +590,12 @@ enum HTTPMethod {
 enum MediaType {
   IMAGE
   VIDEO
+}
+
+enum PaymentMethod {
+  COD
+  VNPAY
+  MOMO
+  ZALOPAY
+  BANK_TRANSFER
 }

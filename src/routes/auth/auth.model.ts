@@ -9,8 +9,12 @@ export const RegisterBodySchema = UserSchema.pick({
   password: true,
 })
   .extend({
-    confirmPassword: z.string().min(6).max(100),
-    code: z.string().length(6),
+    confirmPassword: z
+      .string()
+      .trim()
+      .min(1, 'Vui lòng xác nhận mật khẩu')
+      .pipe(z.string().min(6, 'Mật khẩu xác nhận phải từ 6 ký tự').max(100)),
+    code: z.string().length(6), // Email OTP code
   })
   .strict()
   .superRefine(({ confirmPassword, password }, ctx) => {
@@ -47,8 +51,15 @@ export const LoginBodySchema = UserSchema.pick({
   password: true,
 })
   .extend({
-    totpCode: z.string().length(6).optional(), // 2FA code
-    code: z.string().length(6).optional(), // Email OTP code
+    // totpCode: z.string().length(6).optional(), // 2FA code
+    // code: z.string().length(6).optional(), // Email OTP code
+    code: z
+      .string()
+      .trim()
+      .min(1, 'Mã OTP không được để trống') // Bước 1: Check trống
+      .pipe(
+        z.string().length(6, 'Mã OTP phải có đúng 6 ký tự'), // Bước 2: Check độ dài
+      ),
   })
   .strict()
 

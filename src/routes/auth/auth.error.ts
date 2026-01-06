@@ -2,14 +2,14 @@ import { NotFoundException, UnprocessableEntityException } from '@nestjs/common'
 
 export const InvalidVerificationCode = new UnprocessableEntityException([
   {
-    message: 'Error.Invalid verification code',
+    message: 'Mã xác thực không hợp lệ',
     path: 'code',
   },
 ])
 
 export const InvalidVerificationTotpCode = new UnprocessableEntityException([
   {
-    message: 'Error.Invalid TOTP verification code',
+    message: 'Mã xác thực không hợp lệ',
     path: 'totpCode',
   },
 ])
@@ -23,21 +23,21 @@ export const VerificationCodeHasExpired = new UnprocessableEntityException([
 
 export const IsEmailUsed = new UnprocessableEntityException([
   {
-    message: 'Error.This email is already in use',
+    message: 'Email đã tồn tại',
     path: 'email',
   },
 ])
 
 export const EmailNotFound = new NotFoundException([
   {
-    message: 'Error.Email not found',
+    message: 'Email không tồn tại',
     path: 'email',
   },
 ])
 
 export const PasswordIsNotCorrect = new UnprocessableEntityException([
   {
-    message: 'Error.Password is incorrect',
+    message: 'Mật khẩu không chính xác.',
     path: 'password',
   },
 ])

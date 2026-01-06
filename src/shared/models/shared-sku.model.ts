@@ -18,3 +18,4 @@ export const SKUSchema = z.object({
 })
 
 export type SKUSchemaType = z.infer<typeof SKUSchema>
+

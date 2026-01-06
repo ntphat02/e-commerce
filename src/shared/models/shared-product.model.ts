@@ -29,3 +29,4 @@ export const ProductSchema = z.object({
 export type ProductSchemaType = z.infer<typeof ProductSchema>
 export type VariantsType = z.infer<typeof VariantsSchema>
 
+

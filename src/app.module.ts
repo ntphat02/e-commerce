@@ -21,6 +21,8 @@ import { CategoryTranslationModule } from './routes/category/category-translatio
 import { ProductModule } from './routes/product/product.module'
 import { ProductTranslationModule } from './routes/product/product-translation/product-translation.module'
 import { CartModule } from './routes/cart/cart.module'
+import { OrderModule } from './routes/order/order.module'
+import { PaymentModule } from './routes/payment/payment.module'
 
 console.log(path.join(__dirname, '/i18n/'))
 
@@ -51,6 +53,8 @@ console.log(path.join(__dirname, '/i18n/'))
     ProductModule,
     ProductTranslationModule,
     CartModule,
+    OrderModule,
+    PaymentModule,
   ],
   controllers: [AppController],
   providers: [
@@ -65,4 +69,4 @@ console.log(path.join(__dirname, '/i18n/'))
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

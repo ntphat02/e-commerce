@@ -112,7 +112,7 @@ export class AuthService {
     const user = await this.authRepository.findUnipheUserIncludeRole({
       email: body.email,
     })
-
+    // không tìm thấy email
     if (!user) {
       throw EmailNotFound
     }
@@ -123,42 +123,52 @@ export class AuthService {
     }
 
     // kiểm tra  totpsecret
-    if (user.totpSecret) {
-      if (!body.totpCode && !body.code) {
-        throw AccountNotVerified
-      }
+    // if (user.totpSecret) {
+    //   if (!body.totpCode && !body.code) {
+    //     throw AccountNotVerified
+    //   }
 
-      if (body.totpCode) {
-        const isVaild = this.twoFactorAuthService.verifyTOTP({
-          email: body.email,
-          secret: user.totpSecret,
-          token: body.totpCode,
-        })
+    //   if (body.totpCode) {
+    //     const isVaild = this.twoFactorAuthService.verifyTOTP({
+    //       email: body.email,
+    //       secret: user.totpSecret,
+    //       token: body.totpCode,
+    //     })
 
-        if (!isVaild) {
-          throw TwoFactorAuthenticationFailed
-        }
-      } else if (body.code) {
-        await this.verificationCode({
-          email: user.email,
-          code: body.code,
-          type: TypeVerificationcode.LOGIN,
-        })
-      }
-    }
+    //     if (!isVaild) {
+    //       throw TwoFactorAuthenticationFailed
+    //     }
+    //   } else if (body.code) {
+    //     await this.verificationCode({
+    //       email: user.email,
+    //       code: body.code,
+    //       type: TypeVerificationcode.LOGIN,
+    //     })
+    //   }
+    // }
+
+    await this.verificationCode({
+      email: user.email,
+      code: body.code as string,
+      type: TypeVerificationcode.LOGIN,
+    })
+
     //tạo device và token
 
+    // tạo device
     const device = await this.authRepository.createDevice({
       userId: user.id,
       userAgent: body.userAgent,
       ip: body.ip,
     })
+    // tạo token
     const tokens = await this.generateTokens({
       userId: user.id,
       deviceId: device.id,
       roleId: user.roleId,
       roleName: user.role.name,
     })
+    // trả về token
     return tokens
   }
 
@@ -278,24 +288,19 @@ export class AuthService {
   async forgotPassword(body: ForgotPasswordBodyType) {
     const { email, code, newPassword } = body
     const user = await this.sharedUserRepository.findUniphe({ email })
-
     if (!user) {
       throw EmailNotFound
     }
-
     await this.verificationCode({
       email,
       code,
       type: TypeVerificationcode.FORGOT_PASSWORD,
     })
-
     const isSamePassword = await this.hashingService.compare(newPassword, user.password)
     if (isSamePassword) {
       throw PasswordCannotBeSameAsOld
     }
-
     const hashedPassword = await this.hashingService.hash(newPassword)
-
     await Promise.all([
       this.authRepository.updateUser({ id: user.id }, { password: hashedPassword }),
       this.authRepository.deleteVerificationCode({

@@ -8,3 +8,4 @@ export const PaginationQuerySchema = z
   .strict()
 
 export type PaginationQueryType = z.infer<typeof PaginationQuerySchema>
+
